@@ -1,6 +1,6 @@
 // SewaBilik service worker: simpan app shell supaya boleh dibuka tanpa internet.
 // Tukar nombor versi (v1 -> v2) setiap kali fail app dikemas kini.
-const CACHE = 'sewabilik-v2';
+const CACHE = 'sewabilik-v3';
 const ASSETS = [
   './',
   './index.html',

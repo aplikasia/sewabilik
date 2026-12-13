@@ -14,6 +14,8 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
 :root{
   --navy:#0f2347;--navy2:#1b3566;--acc:#f59e0b;
@@ -135,6 +137,40 @@ details summary{cursor:pointer;color:var(--navy);font-weight:600;margin-top:14px
 .tv .stat .v{color:var(--acc);font-size:60px}
 .tv h1{color:#fff}
 
+/* Gambar */
+.ph,.ph-lg{position:relative;overflow:hidden}
+.ph>*,.ph-lg>*{position:relative;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.ph>.badge{text-shadow:none}
+.ph>img.cover,.ph-lg>img.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.ph-lg[data-a]{cursor:zoom-in}
+.ph-lg{height:240px}
+.gal-sec+.gal-sec{margin-top:14px}
+.gal-sec h4{margin:0 0 8px;font-size:13px;color:var(--navy)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.gal figure{margin:0;position:relative;border-radius:8px;overflow:hidden;aspect-ratio:4/3;background:#e4e8f0;cursor:zoom-in}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal .del{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:999px;border:0;background:rgba(180,35,24,.92);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.lb{position:fixed;inset:0;background:rgba(5,12,28,.95);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
+.lb figure{margin:0;text-align:center}
+.lb img{max-width:92vw;max-height:80vh;border-radius:8px;display:block;margin:0 auto}
+.lb figcaption{color:#e4e8f0;margin-top:12px;font-weight:600}
+.lb button{position:absolute;background:rgba(255,255,255,.16);color:#fff;border:0;width:46px;height:46px;border-radius:999px;font-size:28px;line-height:1;cursor:pointer}
+.lb-x{top:14px;right:14px}
+.lb-nav{top:50%;transform:translateY(-50%)}
+.lb-nav.l{left:10px}.lb-nav.r{right:10px}
+
+/* Peta */
+.mapbox{height:62vh;min-height:360px;border-radius:12px;border:1px solid var(--line);z-index:0;background:#e8edf5}
+.mapbox.sm{height:280px;min-height:0}
+.leaflet-container{font-family:inherit}
+.pin-wrap{background:none;border:0}
+.pin{position:absolute;transform:translate(-50%,-100%);background:var(--navy);color:#fff;font-weight:700;font-size:12px;padding:4px 9px;border-radius:999px;white-space:nowrap;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.pop{min-width:190px}
+.pop img{width:100%;height:110px;object-fit:cover;border-radius:6px;margin-bottom:6px;display:block}
+.pop-u{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+.seg.mini{margin:0;display:inline-grid;grid-template-columns:auto auto}
+.seg.mini button{padding:6px 14px}
+
 /* Telefon */
 @media(max-width:860px){
   .app{grid-template-columns:1fr}
@@ -169,7 +205,8 @@ const PERABOT={lengkap:'Perabot lengkap',separa:'Separa perabot',tiada:'Tiada pe
 const TEMPOH={harian:'hari',bulanan:'bulan',tahunan:'tahun'};
 
 let db=null;
-let S={userId:null,mode:'penyewa',view:'cari',detail:null,authTab:'login',filter:{bandar:'',jenis:'',tempoh:'',max:'',perabot:''},tv:false};
+let S={userId:null,mode:'penyewa',view:'cari',detail:null,authTab:'login',filter:{bandar:'',jenis:'',tempoh:'',max:'',perabot:'',jarak:''},tv:false,searchView:'senarai',myLoc:null,lastKat:''};
+let PHOTOS={},MAPS=[],LAST_ROWS=[],LB=null;
 
 const uid=()=>Math.random().toString(36).slice(2,10);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -180,6 +217,128 @@ const addM=(s,i)=>{const d=new Date(s+'T00:00:00');d.setMonth(d.getMonth()+i);re
 const opts=(list,val)=>list.map(([k,v])=>`<option value="${k}" ${val===k?'selected':''}>${v}</option>`).join('');
 const badgeApp=s=>{const c=s==='diterima'?'ok':s==='ditolak'?'bad':'warn';const t=s==='diterima'?'Diterima':s==='ditolak'?'Ditolak':'Menunggu';return `<span class="badge ${c}">${t}</span>`};
 const badgeUnit=u=>u.status==='kosong'?'<span class="badge ok">Kosong</span>':'<span class="badge warn">Berpenyewa</span>';
+
+/* ---------- Gambar ---------- */
+const KAT_ASAS=['Halaman utama','Ruang tamu','Bilik utama'];
+const KAT_AKHIR=['Dapur','Ruang makan','Fasiliti','Lain-lain'];
+function kategoriFor(p){
+  const list=[...KAT_ASAS];
+  for(let i=2;i<=12;i++)list.push('Bilik '+i);
+  if(p.jenis==='Bilik sewa')(p.units||[]).forEach(u=>{if(u.nama&&!list.includes(u.nama))list.push(u.nama)});
+  return list.concat(KAT_AKHIR);
+}
+function photosOf(p,first){
+  const order=kategoriFor(p);
+  const rank=k=>k===first?-1:(order.indexOf(k)<0?999:order.indexOf(k));
+  return (PHOTOS[p.id]||[]).slice().sort((a,b)=>rank(a.kategori)-rank(b.kategori)||a.dibuat-b.dibuat);
+}
+function coverOf(p){const l=PHOTOS[p.id]||[];return l.find(x=>x.kategori==='Halaman utama')||photosOf(p)[0]||null}
+const imgTag=c=>c?`<img class="cover" src="${c.url}" alt="" loading="lazy">`:'';
+const coverImg=p=>imgTag(coverOf(p));
+const unitCoverImg=(p,u)=>{const l=PHOTOS[p.id]||[];return imgTag((p.jenis==='Bilik sewa'&&l.find(x=>x.kategori===u.nama))||coverOf(p))};
+
+const IDB={db:null};
+function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('sewabilik_media',1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
+function idbReq(mode,fn){return new Promise((res,rej)=>{const tx=IDB.db.transaction('photos',mode);const r=fn(tx.objectStore('photos'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)})}
+function cachePhoto(r){(PHOTOS[r.propertyId]=PHOTOS[r.propertyId]||[]).push({id:r.id,kategori:r.kategori,dibuat:r.dibuat,url:URL.createObjectURL(r.blob)})}
+async function loadPhotos(){
+  IDB.db=await idbOpen();
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  if(!IDB.db)return;
+  try{const all=await idbReq('readonly',st=>st.getAll());(all||[]).forEach(cachePhoto)}catch(e){}
+}
+async function compress(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const s=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));
+    const w=Math.round(img.naturalWidth*s),h=Math.round(img.naturalHeight*s);
+    const c=document.createElement('canvas');c.width=w;c.height=h;
+    c.getContext('2d').drawImage(img,0,0,w,h);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.78));
+    return b||file;
+  }finally{URL.revokeObjectURL(url)}
+}
+function gallery(p,editable,first){
+  const list=photosOf(p,first);
+  if(!list.length)return `<p class="muted">${editable?'Belum ada gambar. Muat naik gambar halaman utama, ruang tamu, bilik, dapur, ruang makan dan fasiliti.':'Pemilik belum memuat naik gambar.'}</p>`;
+  const groups=[];
+  list.forEach(ph=>{let g=groups.find(x=>x.k===ph.kategori);if(!g){g={k:ph.kategori,items:[]};groups.push(g)}g.items.push(ph)});
+  return groups.map(g=>`<div class="gal-sec"><h4>${esc(g.k)} <span class="muted">(${g.items.length})</span></h4><div class="gal">${g.items.map(ph=>`<figure data-a="lb" data-id="${ph.id}" data-x="${p.id}" data-c="${esc(first||'')}"><img src="${ph.url}" alt="${esc(g.k)}" loading="lazy">${editable?`<button type="button" class="del" data-a="delPhoto" data-id="${ph.id}" data-x="${p.id}" aria-label="Padam gambar">&times;</button>`:''}</figure>`).join('')}</div></div>`).join('');
+}
+function showLB(){
+  const p=LB&&db.properties.find(x=>x.id===LB.pid);
+  const list=p?photosOf(p,LB.c):[];
+  if(!list.length){LB=null;closeModal();return}
+  LB.i=((LB.i%list.length)+list.length)%list.length;
+  const ph=list[LB.i];
+  document.getElementById('modal').innerHTML=`<div class="lb" role="dialog" aria-modal="true">
+    <button class="lb-x" data-a="lbClose" aria-label="Tutup">&times;</button>
+    ${list.length>1?`<button class="lb-nav l" data-a="lbNav" data-id="-1" aria-label="Sebelum">&#8249;</button><button class="lb-nav r" data-a="lbNav" data-id="1" aria-label="Seterusnya">&#8250;</button>`:''}
+    <figure><img src="${ph.url}" alt="${esc(ph.kategori)}"><figcaption>${esc(ph.kategori)} · ${LB.i+1} / ${list.length}</figcaption></figure>
+  </div>`;
+}
+
+/* ---------- Lokasi dan peta ---------- */
+const MY_CENTER=[4.2105,101.9758];
+function km(a,b){const t=x=>x*Math.PI/180;const dLa=t(b[0]-a[0]),dLo=t(b[1]-a[1]);const h=Math.sin(dLa/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dLo/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+const jarakOf=p=>S.myLoc&&p.lat!=null?km(S.myLoc,[p.lat,p.lng]):null;
+const fmtKm=d=>d<1?Math.round(d*1000)+' m':d.toFixed(1)+' km';
+const locStat=p=>p.lat!=null?`<span class="badge ok">Lokasi ditetapkan</span>`:'<span class="badge bad">Lokasi belum ditetapkan</span>';
+function getLoc(cb){
+  if(!navigator.geolocation){toast('Peranti ini tidak menyokong lokasi.','bad');return}
+  toast('Mendapatkan lokasi...');
+  navigator.geolocation.getCurrentPosition(pos=>cb([pos.coords.latitude,pos.coords.longitude]),
+    ()=>toast('Lokasi tidak dapat diambil. Benarkan akses lokasi dalam tetapan pelayar.','bad'),
+    {enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+}
+function newMap(el,center,zoom){
+  const m=L.map(el).setView(center,zoom);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(m);
+  MAPS.push(m);return m;
+}
+const pinIcon=t=>L.divIcon({className:'pin-wrap',html:`<span class="pin">${t}</span>`,iconSize:[0,0],popupAnchor:[0,-30]});
+const meDot=(m,ll)=>L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1d4ed8',fillOpacity:1}).addTo(m).bindTooltip('Lokasi anda');
+function mapUnavailable(el){el.innerHTML='<div class="empty"><b>Peta tidak dapat dimuat</b>Semak sambungan internet dan cuba lagi.</div>'}
+function initSearchMap(el){
+  if(!window.L)return mapUnavailable(el);
+  const m=newMap(el,S.myLoc||MY_CENTER,S.myLoc?13:6);
+  const byP=new Map();
+  LAST_ROWS.forEach(({p,un})=>{if(p.lat==null)return;if(!byP.has(p.id))byP.set(p.id,{p,units:[]});byP.get(p.id).units.push(un)});
+  const pts=[];
+  byP.forEach(({p,units})=>{
+    const min=Math.min(...units.map(u=>u.harga));
+    const c=coverOf(p);
+    const html=`<div class="pop">${c?`<img src="${c.url}" alt="">`:''}<b>${esc(p.nama)}</b><div class="muted">${esc(p.jenis)} · ${esc(p.bandar)}</div>${units.map(u=>`<div class="pop-u"><span>${esc(u.nama)}<br><b>${RM(u.harga)}</b> / ${esc(TEMPOH[u.tempoh]||u.tempoh)}</span><button class="btn sm" data-a="openUnit" data-id="${u.id}">Lihat</button></div>`).join('')}</div>`;
+    L.marker([p.lat,p.lng],{icon:pinIcon((units.length>1?'Dari ':'')+RM(min))}).addTo(m).bindPopup(html,{maxWidth:260});
+    pts.push([p.lat,p.lng]);
+  });
+  if(S.myLoc){meDot(m,S.myLoc);pts.push(S.myLoc)}
+  if(pts.length>1)m.fitBounds(pts,{padding:[40,40],maxZoom:15});else if(pts.length===1)m.setView(pts[0],14);
+}
+function initPickMap(el){
+  const p=db.properties.find(x=>x.id===(S.detail&&S.detail.id));if(!p)return;
+  if(!window.L)return mapUnavailable(el);
+  const has=p.lat!=null;
+  const m=newMap(el,has?[p.lat,p.lng]:(S.myLoc||MY_CENTER),has?16:(S.myLoc?14:6));
+  let mk=null;
+  const set=ll=>{p.lat=+ll.lat.toFixed(6);p.lng=+ll.lng.toFixed(6);save();const s=document.getElementById('locstat');if(s)s.innerHTML=locStat(p);toast('Lokasi disimpan.','ok')};
+  const addMk=ll=>{mk=L.marker(ll,{draggable:true,icon:pinIcon('Lokasi')}).addTo(m);mk.on('dragend',()=>set(mk.getLatLng()))};
+  if(has)addMk([p.lat,p.lng]);
+  m.on('click',e=>{if(mk)mk.setLatLng(e.latlng);else addMk(e.latlng);set(e.latlng)});
+}
+function initUnitMap(el){
+  const f=findUnit(S.detail&&S.detail.id);if(!f||f.p.lat==null)return;
+  if(!window.L)return mapUnavailable(el);
+  const m=newMap(el,[f.p.lat,f.p.lng],15);
+  L.marker([f.p.lat,f.p.lng],{icon:pinIcon(RM(f.u.harga))}).addTo(m);
+  if(S.myLoc)meDot(m,S.myLoc);
+}
+function afterRender(){
+  const a=document.getElementById('map');if(a)initSearchMap(a);
+  const b=document.getElementById('pickmap');if(b)initPickMap(b);
+  const c=document.getElementById('unitmap');if(c)initUnitMap(c);
+}
 
 function load(){
   try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}
@@ -320,10 +479,10 @@ function vMain(){
 /* ---------- Penyewa ---------- */
 function cardListing(p,un){
   return `<div class="card listing" data-a="openUnit" data-id="${un.id}">
-    <div class="ph"><span>${esc(p.jenis)}</span>${badgeUnit(un)}</div>
+    <div class="ph">${unitCoverImg(p,un)}<span>${esc(p.jenis)}</span>${badgeUnit(un)}</div>
     <div class="body">
       <h3>${esc(un.nama)}</h3>
-      <div class="muted">${esc(p.nama)} · ${esc(p.bandar)}</div>
+      <div class="muted">${esc(p.nama)} · ${esc(p.bandar)}${jarakOf(p)!=null?' · '+fmtKm(jarakOf(p)):''}</div>
       <div class="chips" style="margin-top:4px">
         <span class="badge">${un.keluasan?esc(un.keluasan)+' kps':'Luas tidak dinyatakan'}</span>
         <span class="badge">${esc(PERABOT[un.perabot]||'Perabot tidak dinyatakan')}</span>
@@ -341,8 +500,13 @@ function vCari(){
     if(f.tempoh&&un.tempoh!==f.tempoh)return;
     if(f.perabot&&un.perabot!==f.perabot)return;
     if(f.max&&un.harga>Number(f.max))return;
+    if(f.jarak&&S.myLoc){const d=jarakOf(p);if(d==null||d>Number(f.jarak))return}
     rows.push({p,un});
   }));
+  if(S.myLoc)rows.sort((a,b)=>(jarakOf(a.p)??1e9)-(jarakOf(b.p)??1e9));
+  LAST_ROWS=rows;
+  const tanpaLokasi=new Set(rows.filter(r=>r.p.lat==null).map(r=>r.p.id)).size;
+  const peta=S.searchView==='peta';
   return pageHead('Cari bilik dan rumah','Cari listing mengikut lokasi, jenis, tempoh, perabot dan harga.')+
   `<form class="card filters" data-f="filter">
     <label class="f">Bandar<input name="bandar" value="${esc(f.bandar)}" placeholder="cth: Shah Alam"></label>
@@ -350,11 +514,20 @@ function vCari(){
     <label class="f">Tempoh<select name="tempoh"><option value="">Semua</option>${opts(Object.entries(TEMPOH),f.tempoh)}</select></label>
     <label class="f">Perabot<select name="perabot"><option value="">Semua</option>${opts(Object.entries(PERABOT),f.perabot)}</select></label>
     <label class="f">Harga maks (RM)<input name="max" type="number" min="0" value="${esc(f.max)}"></label>
+    <label class="f">Jarak${S.myLoc?'':' (guna lokasi dulu)'}<select name="jarak" ${S.myLoc?'':'disabled'}><option value="">Semua</option>${[2,5,10,20,50].map(k=>`<option value="${k}" ${String(f.jarak)===String(k)?'selected':''}>Dalam ${k} km</option>`).join('')}</select></label>
     <button class="btn">Tapis</button>
   </form>
-  <p class="muted" style="margin:18px 0 12px">${rows.length} listing dijumpai</p>
-  ${rows.length?`<div class="grid">${rows.map(({p,un})=>cardListing(p,un)).join('')}</div>`
-    :emptyState('Tiada listing sepadan','Cuba longgarkan penapis atau semak semula nanti.')}`;
+  <div class="row" style="justify-content:space-between;margin:18px 0 12px">
+    <span class="muted">${rows.length} listing dijumpai${S.myLoc?' · disusun ikut jarak':''}</span>
+    <div class="row">
+      <button type="button" class="btn line sm" data-a="myloc">${S.myLoc?'Kemas kini lokasi saya':'Guna lokasi saya'}</button>
+      <div class="seg mini"><button class="${peta?'':'on'}" data-a="sv" data-id="senarai">Senarai</button><button class="${peta?'on':''}" data-a="sv" data-id="peta">Peta</button></div>
+    </div>
+  </div>
+  ${peta
+    ?`<div id="map" class="mapbox"></div>${tanpaLokasi?`<p class="muted" style="font-size:12px;margin-top:8px">${tanpaLokasi} property belum ditetapkan lokasi oleh pemilik dan tidak dipaparkan pada peta.</p>`:''}`
+    :(rows.length?`<div class="grid">${rows.map(({p,un})=>cardListing(p,un)).join('')}</div>`
+      :emptyState('Tiada listing sepadan','Cuba longgarkan penapis atau semak semula nanti.'))}`;
 }
 
 function vDetail(){
@@ -374,19 +547,30 @@ function vDetail(){
         <button class="btn acc block" ${sudah?'disabled':''}>${sudah?'Permohonan dihantar':'Mohon sewa'}</button>
         ${sudah?'<p class="muted" style="font-size:12px">Anda sudah ada permohonan menunggu untuk unit ini.</p>':''}
       </form>`;
+    const first=p.jenis==='Bilik sewa'?u.nama:'';
+    const list=photosOf(p,first||null);
+    const hero=list[0];
+    const dist=jarakOf(p);
     return `<div class="crumb"><button class="btn line sm" data-a="close">← Kembali</button></div>
     <div class="detail">
-      <div class="card">
-        <div class="ph-lg"><span>${esc(p.jenis)}</span></div>
-        <h2 style="margin-top:18px">${esc(u.nama)}</h2>
-        <p class="muted" style="margin-top:4px">${esc(p.nama)} · ${esc(p.alamat)}, ${esc(p.bandar)}</p>
-        <div class="chips" style="margin-top:12px">${badgeUnit(u)}</div>
-        <dl class="specs" style="margin-top:22px">
-          <div><dt>Harga sewa</dt><dd>${RM(u.harga)} / ${esc(TEMPOH[u.tempoh]||u.tempoh)}</dd></div>
-          <div><dt>Keluasan</dt><dd>${u.keluasan?esc(u.keluasan)+' kaki persegi':'Tidak dinyatakan'}</dd></div>
-          <div><dt>Perabot</dt><dd>${esc(PERABOT[u.perabot]||'Tidak dinyatakan')}</dd></div>
-          <div><dt>Jenis</dt><dd>${esc(p.jenis)}</dd></div>
-        </dl>
+      <div>
+        <div class="card">
+          <div class="ph-lg" ${hero?`data-a="lb" data-id="${hero.id}" data-x="${p.id}" data-c="${esc(first)}"`:''}>${imgTag(hero)}<span>${esc(p.jenis)}${list.length?' · '+list.length+' gambar':''}</span></div>
+          <h2 style="margin-top:18px">${esc(u.nama)}</h2>
+          <p class="muted" style="margin-top:4px">${esc(p.nama)} · ${esc(p.alamat)}, ${esc(p.bandar)}</p>
+          <div class="chips" style="margin-top:12px">${badgeUnit(u)}${dist!=null?`<span class="badge info">${fmtKm(dist)} dari anda</span>`:''}</div>
+          <dl class="specs" style="margin-top:22px">
+            <div><dt>Harga sewa</dt><dd>${RM(u.harga)} / ${esc(TEMPOH[u.tempoh]||u.tempoh)}</dd></div>
+            <div><dt>Keluasan</dt><dd>${u.keluasan?esc(u.keluasan)+' kaki persegi':'Tidak dinyatakan'}</dd></div>
+            <div><dt>Perabot</dt><dd>${esc(PERABOT[u.perabot]||'Tidak dinyatakan')}</dd></div>
+            <div><dt>Jenis</dt><dd>${esc(p.jenis)}</dd></div>
+          </dl>
+        </div>
+        <div class="card"><h3>Gambar</h3><div style="margin-top:12px">${gallery(p,false,first||null)}</div></div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between"><h3>Lokasi</h3>${p.lat!=null?`<a class="btn line sm" href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener">Buka di Google Maps</a>`:''}</div>
+          ${p.lat!=null?'<div id="unitmap" class="mapbox sm" style="margin-top:12px"></div>':'<p class="muted" style="margin-top:8px">Pemilik belum menetapkan lokasi.</p>'}
+        </div>
       </div>
       <aside class="card"><h3>Permohonan sewa</h3><div style="margin-top:14px">${aksi}</div></aside>
     </div>`;
@@ -396,6 +580,7 @@ function vDetail(){
   const isOwner=p.ownerId===S.userId;
   const bilik=p.jenis==='Bilik sewa';
   const occ=p.units.filter(u=>u.status!=='kosong').length;
+  const kats=kategoriFor(p);
   const actions=(bilik?`<button class="btn" data-a="modalUnit" data-id="${p.id}">Tambah bilik</button>`:'')
     +(isOwner?`<button class="btn line" data-a="modalMgr" data-id="${p.id}">Lantik pengurus</button>`:'');
   return `<div class="crumb"><button class="btn line sm" data-a="close">← Kembali</button></div>
@@ -404,6 +589,7 @@ function vDetail(){
     <div class="card stat"><div class="l">Jumlah unit</div><div class="v">${p.units.length}</div></div>
     <div class="card stat"><div class="l">Berpenyewa</div><div class="v">${occ}</div></div>
     <div class="card stat"><div class="l">Kosong</div><div class="v">${p.units.length-occ}</div></div>
+    <div class="card stat"><div class="l">Gambar</div><div class="v">${(PHOTOS[p.id]||[]).length}</div></div>
   </div>
   <div class="card tbl" style="padding:0">
     <table>
@@ -419,6 +605,26 @@ function vDetail(){
         </tr>`).join('')||'<tr><td colspan="6" class="muted">Tiada unit lagi.</td></tr>'}
       </tbody>
     </table>
+  </div>
+  <div class="card">
+    <h3>Gambar property</h3>
+    <p class="muted" style="margin:4px 0 14px">Pilih kategori, kemudian pilih satu atau lebih gambar. Gambar dikecilkan secara automatik. Gambar halaman utama dijadikan gambar muka listing.</p>
+    <form data-f="photo" data-pid="${p.id}" class="filters">
+      <label class="f">Kategori<select name="kategori">${kats.map(k=>`<option ${k===(S.lastKat||kats[0])?'selected':''}>${esc(k)}</option>`).join('')}</select></label>
+      <label class="f">Gambar<input type="file" name="files" accept="image/*" multiple required></label>
+      <button class="btn">Muat naik</button>
+    </form>
+    <div style="margin-top:16px">${gallery(p,true)}</div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3>Lokasi</h3><span id="locstat">${locStat(p)}</span></div>
+    <form data-f="geo" data-pid="${p.id}" class="filters" style="margin-top:12px">
+      <label class="f">Cari alamat<input name="q" value="${esc(p.alamat+', '+p.bandar)}"></label>
+      <button class="btn line">Cari</button>
+      <button type="button" class="btn line" data-a="propLoc" data-id="${p.id}">Guna lokasi saya</button>
+    </form>
+    <div id="pickmap" class="mapbox sm" style="margin-top:12px"></div>
+    <p class="muted" style="font-size:12px;margin-top:8px">Ketik pada peta atau seret pin untuk tetapkan lokasi tepat. Penyewa akan nampak lokasi ini pada peta carian.</p>
   </div>
   ${isOwner?`<div class="card">
     <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>Pengurus</h3></div>
@@ -496,11 +702,11 @@ function vProp(){
   (ps.length?`<div class="grid">${ps.map(p=>{
     const occ=p.units.filter(u=>u.status!=='kosong').length;
     return `<div class="card listing" data-a="openProp" data-id="${p.id}">
-      <div class="ph"><span>${esc(p.jenis)}</span>${p.ownerId!==S.userId?'<span class="badge">Pengurus</span>':''}</div>
+      <div class="ph">${coverImg(p)}<span>${esc(p.jenis)}</span>${p.ownerId!==S.userId?'<span class="badge">Pengurus</span>':''}</div>
       <div class="body">
         <h3>${esc(p.nama)}</h3>
         <div class="muted">${esc(p.bandar)}</div>
-        <div class="chips" style="margin-top:4px"><span class="badge">${p.units.length} unit</span><span class="badge ok">${p.units.length-occ} kosong</span><span class="badge warn">${occ} berpenyewa</span></div>
+        <div class="chips" style="margin-top:4px"><span class="badge">${p.units.length} unit</span><span class="badge ok">${p.units.length-occ} kosong</span><span class="badge warn">${occ} berpenyewa</span>${p.lat==null?'<span class="badge bad">Tiada lokasi</span>':''}${(PHOTOS[p.id]||[]).length?'':'<span class="badge bad">Tiada gambar</span>'}</div>
       </div>
     </div>`}).join('')}</div>`
   :emptyState('Belum ada property','Tambah property pertama anda untuk mula menerima permohonan.'));
@@ -654,6 +860,26 @@ const ACT={
     render();
   },
   eduti(id,el){db.settings.eduti=el.checked;save();toast(el.checked?'Modul e-Duti Setem diaktifkan.':'Modul e-Duti Setem dimatikan.');render()},
+  sv(id){S.searchView=id;render()},
+  myloc(){getLoc(ll=>{S.myLoc=ll;toast('Lokasi anda dikemas kini.','ok');render()})},
+  propLoc(id){
+    const p=db.properties.find(x=>x.id===id);if(!p||!canManage(p))return;
+    getLoc(ll=>{p.lat=+ll[0].toFixed(6);p.lng=+ll[1].toFixed(6);S.myLoc=ll;save();toast('Lokasi property disimpan.','ok');render()});
+  },
+  lb(id,el){
+    const p=db.properties.find(x=>x.id===el.dataset.x);if(!p)return;
+    const c=el.dataset.c||null;
+    LB={pid:p.id,c,i:Math.max(0,photosOf(p,c).findIndex(x=>x.id===id))};showLB();
+  },
+  lbNav(id){if(LB){LB.i+=Number(id);showLB()}},
+  lbClose(){LB=null;closeModal()},
+  async delPhoto(id,el){
+    const p=db.properties.find(x=>x.id===el.dataset.x);if(!p||!canManage(p))return;
+    try{await idbReq('readwrite',st=>st.delete(id))}catch(e){}
+    const l=PHOTOS[p.id]||[];const i=l.findIndex(x=>x.id===id);
+    if(i>=0){URL.revokeObjectURL(l[i].url);l.splice(i,1)}
+    toast('Gambar dipadam.');render();
+  },
   tv(){S.tv=true;render()},
   tvclose(){S.tv=false;render()}
 };
@@ -677,7 +903,7 @@ const FORM={
     save();toast('Akaun dicipta. Selamat datang!','ok');render();
   },
   filter(f){
-    S.filter={bandar:f.bandar.value.trim(),jenis:f.jenis.value,tempoh:f.tempoh.value,perabot:f.perabot.value,max:f.max.value};
+    S.filter={bandar:f.bandar.value.trim(),jenis:f.jenis.value,tempoh:f.tempoh.value,perabot:f.perabot.value,max:f.max.value,jarak:f.jarak.disabled?'':f.jarak.value};
     render();
   },
   prop(f){
@@ -702,6 +928,34 @@ const FORM={
     if(u.id===p.ownerId||p.managers.some(m=>m.userId===u.id)){toast('Pengguna ini sudah pemilik atau pengurus.','bad');return}
     p.managers.push({userId:u.id});save();closeModal();toast('Pengurus dilantik.','ok');render();
   },
+  async photo(f){
+    const p=db.properties.find(x=>x.id===f.dataset.pid);if(!p||!canManage(p))return;
+    if(!IDB.db){toast('Pelayar ini tidak menyokong simpanan gambar.','bad');return}
+    const files=[...f.elements['files'].files];if(!files.length)return;
+    const kat=f.elements['kategori'].value;S.lastKat=kat;
+    const btn=f.querySelector('button:not([type])');if(btn){btn.disabled=true;btn.textContent='Memuat naik...'}
+    let n=0;
+    for(const file of files){
+      if(!/^image\//.test(file.type))continue;
+      let blob;try{blob=await compress(file)}catch(e){blob=file}
+      const rec={id:uid(),propertyId:p.id,kategori:kat,blob,dibuat:Date.now()+n};
+      try{await idbReq('readwrite',st=>st.put(rec));cachePhoto(rec);n++}catch(e){}
+    }
+    toast(n?`${n} gambar dimuat naik ke ${kat}.`:'Tiada gambar dimuat naik. Ruang simpanan mungkin penuh.',n?'ok':'bad');
+    render();
+  },
+  async geo(f){
+    const p=db.properties.find(x=>x.id===f.dataset.pid);if(!p||!canManage(p))return;
+    const q=f.elements['q'].value.trim();if(!q)return;
+    toast('Mencari alamat...');
+    try{
+      const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=my&q='+encodeURIComponent(q));
+      const j=await r.json();
+      if(!j.length){toast('Alamat tidak dijumpai. Cuba alamat lebih ringkas atau ketik pada peta.','bad');return}
+      p.lat=+(+j[0].lat).toFixed(6);p.lng=+(+j[0].lon).toFixed(6);save();
+      toast('Lokasi ditemui. Seret pin jika perlu dilaraskan.','ok');render();
+    }catch(e){toast('Carian alamat gagal. Semak internet atau ketik pada peta.','bad')}
+  },
   mohon(f){
     const x=findUnit(f.dataset.uid);
     if(!x||x.u.status!=='kosong'||canManage(x.p))return;
@@ -714,16 +968,30 @@ const FORM={
 
 /* ---------- Pengendalian ---------- */
 function render(){
+  MAPS.forEach(m=>{try{m.remove()}catch(e){}});MAPS=[];
   const app=document.getElementById('app');
   const u=me();
   if(!S.userId||!u){S.userId=null;app.innerHTML=vAuth();return}
   app.innerHTML=shell(u);
+  afterRender();
 }
 document.addEventListener('click',e=>{
   if(e.target.classList&&e.target.classList.contains('modal-bg')){closeModal();return}
   const el=e.target.closest('[data-a]');if(!el)return;
-  const fn=ACT[el.dataset.a];if(fn)fn(el.dataset.id,el);
+  const fn=ACT[el.dataset.a];if(!fn)return;
+  if(el.closest('.leaflet-container')){e.stopPropagation();setTimeout(()=>fn(el.dataset.id,el),0);return}
+  fn(el.dataset.id,el);
+},true);
+document.addEventListener('keydown',e=>{
+  if(LB){if(e.key==='Escape')ACT.lbClose();else if(e.key==='ArrowRight')ACT.lbNav(1);else if(e.key==='ArrowLeft')ACT.lbNav(-1)}
+  else if(e.key==='Escape')closeModal();
 });
+document.addEventListener('touchstart',e=>{if(LB)LB.tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!LB||LB.tx==null)return;
+  const dx=e.changedTouches[0].clientX-LB.tx;LB.tx=null;
+  if(Math.abs(dx)>50){LB.i+=dx<0?1:-1;showLB()}
+},{passive:true});
 document.addEventListener('submit',e=>{
   e.preventDefault();
   const fn=FORM[e.target.dataset.f];if(fn)fn(e.target);
@@ -755,8 +1023,9 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
 }
 
 load();
-setInterval(()=>{if(S.tv)render()},5000);
 render();
+loadPhotos().then(render);
+setInterval(()=>{if(S.tv)render()},5000);
 </script>
 </body>
 </html>
