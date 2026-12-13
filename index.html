@@ -343,12 +343,29 @@ function afterRender(){
 function load(){
   try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}
   if(!db){
-    db={users:[{id:'adm1',nama:'Admin Demo',emel:'admin@demo.my',telefon:'',peranan:['penyewa','pemilik'],admin:true,sah:true}],
-        properties:[],apps:[],tenancies:[],payments:[],settings:{eduti:false},visits:0};
+    db={users:[],properties:[],apps:[],tenancies:[],payments:[],settings:{eduti:false},visits:0};
   }
+  ensureDemo();
   db.visits=(db.visits||0)+1;
   try{S.userId=localStorage.getItem(SKEY)||null}catch(e){}
   save();
+}
+const DEMO=[
+  {id:'demo-penyewa',nama:'Demo Penyewa',emel:'penyewa@demo.my',peranan:['penyewa'],admin:false},
+  {id:'demo-pemilik',nama:'Demo Tuan Rumah',emel:'tuanrumah@demo.my',peranan:['pemilik'],admin:false},
+  {id:'adm1',nama:'Demo Admin',emel:'admin@demo.my',peranan:[],admin:true}
+];
+function ensureDemo(){
+  DEMO.forEach(d=>{if(!db.users.some(x=>x.emel===d.emel))db.users.push({...d,peranan:[...d.peranan],telefon:'',sah:true})});
+  const byEmel=e=>db.users.find(x=>x.emel===e);
+  const adm=byEmel('admin@demo.my'),pem=byEmel('tuanrumah@demo.my'),pen=byEmel('penyewa@demo.my');
+  if(adm&&(adm.peranan.length||!adm.admin)){
+    // Pindahkan data lama akaun admin kepada akaun demo yang sesuai, kemudian jadikan admin sahaja
+    db.properties.forEach(p=>{if(p.ownerId===adm.id)p.ownerId=pem.id;p.managers=p.managers.filter(m=>m.userId!==adm.id)});
+    db.tenancies.forEach(t=>{if(t.pemilikId===adm.id)t.pemilikId=pem.id;if(t.penyewaId===adm.id)t.penyewaId=pen.id});
+    db.apps.forEach(a=>{if(a.penyewaId===adm.id)a.penyewaId=pen.id});
+    adm.peranan=[];adm.admin=true;adm.nama='Demo Admin';adm.sah=true;
+  }
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(SKEY,S.userId||'')}catch(e){}}
 
