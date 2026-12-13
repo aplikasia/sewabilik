@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SewaBilik</title>
+<meta name="description" content="Cari, mohon dan urus bilik atau rumah sewa dengan mudah.">
+<meta name="theme-color" content="#0f2347">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SewaBilik">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f2347;--navy2:#1b3566;--acc:#f59e0b;
+  --bg:#f3f5f9;--card:#ffffff;--tx:#172033;--mut:#667085;--line:#e4e8f0;--soft:#f9fafb;
+  --ok:#067647;--ok-bg:#ecfdf3;--warn:#b54708;--warn-bg:#fffaeb;
+  --bad:#b42318;--bad-bg:#fef3f2;--info:#1d4ed8;--info-bg:#eef4ff;--r:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;color:var(--navy)}
+h1{font-size:22px;font-weight:700}
+h2{font-size:18px;font-weight:700}
+h3{font-size:15px;font-weight:700}
+p{margin:0}
+
+/* Susun atur */
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.side{background:var(--navy);color:#c9d4ea;padding:22px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:17px;padding:4px 8px 22px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--acc);display:grid;place-items:center;color:var(--navy);font-weight:800;flex:none}
+.sec{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8ea0c4;padding:16px 10px 6px;font-weight:600}
+.nav-wrap{display:flex;flex-direction:column;gap:2px}
+.nav-btn{display:block;width:100%;text-align:left;background:none;border:0;color:#c9d4ea;padding:9px 10px;border-radius:8px;cursor:pointer;font:inherit;font-weight:500}
+.nav-btn:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-btn.on{background:rgba(255,255,255,.14);color:#fff;font-weight:600}
+.main{min-width:0}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.content{padding:28px;max-width:1140px}
+
+/* Komponen */
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--mut)}
+.page-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.page-h p{margin-top:4px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card+.card{margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;margin-bottom:18px}
+.stat .l{color:var(--mut);font-size:13px;font-weight:500}
+.stat .v{font-size:28px;font-weight:800;color:var(--navy);margin-top:4px}
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:#f2f4f7;color:#344054;white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.badge.info{background:var(--info-bg);color:var(--info)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:8px;padding:9px 15px;font:inherit;font-weight:600;cursor:pointer;background:var(--navy);color:#fff;white-space:nowrap;transition:filter .15s}
+.btn:hover{filter:brightness(1.12)}
+.btn:disabled{opacity:.5;cursor:not-allowed;filter:none}
+.btn.acc{background:var(--acc);color:#1f1300}
+.btn.line{background:#fff;color:var(--navy);border-color:#d0d5dd}
+.btn.danger{background:#fff;color:var(--bad);border-color:#fecdca}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn.block{width:100%}
+.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#344054}
+input,select{font:inherit;padding:9px 11px;border:1px solid #d0d5dd;border-radius:8px;background:#fff;color:var(--tx);width:100%;min-width:0;font-size:16px}
+input:focus,select:focus{outline:2px solid #c7d7fe;border-color:var(--navy2)}
+input[type=checkbox]{width:auto}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.form-stack{display:flex;flex-direction:column;gap:14px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.filters label{flex:1 1 150px}
+.filters .btn{flex:none}
+.chk{display:flex;align-items:center;gap:8px;font-weight:500;border:1px solid var(--line);padding:10px 12px;border-radius:8px;cursor:pointer;background:#fff}
+.tbl{overflow-x:auto;padding:0}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th{background:var(--soft);color:#475467;text-align:left;font-weight:600;padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.empty{text-align:center;padding:44px 18px;color:var(--mut)}
+.empty b{display:block;color:var(--tx);font-size:15px;margin-bottom:4px}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin:0}
+.specs dt{color:var(--mut);font-size:12px;font-weight:500}
+.specs dd{margin:3px 0 0;font-weight:600;color:var(--tx)}
+.crumb{margin-bottom:16px}
+
+/* Kad listing */
+.listing{padding:0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:box-shadow .15s,transform .15s}
+.listing:hover{box-shadow:0 8px 24px rgba(16,24,40,.1);transform:translateY(-1px)}
+.ph{height:108px;background:linear-gradient(135deg,#1b3566,#4f7cd1);color:#fff;display:flex;justify-content:space-between;align-items:flex-end;padding:12px;font-weight:600}
+.ph .badge{background:rgba(255,255,255,.92)}
+.ph-lg{height:170px;border-radius:10px;background:linear-gradient(135deg,#1b3566,#4f7cd1);color:#fff;display:flex;align-items:flex-end;padding:14px;font-weight:600}
+.listing .body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.price{font-size:18px;font-weight:800;color:var(--navy);margin-top:auto;padding-top:6px}
+.price .per{font-size:13px;font-weight:500;color:var(--mut)}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.detail aside.card{position:sticky;top:20px}
+
+/* Toast, modal dan pemasangan */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:#fff;padding:12px 16px;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.22);z-index:60;max-width:360px;font-weight:500}
+.toast.ok{background:var(--ok)}
+.toast.bad{background:var(--bad)}
+.modal-bg{position:fixed;inset:0;background:rgba(15,35,71,.45);display:grid;place-items:center;z-index:40;padding:16px}
+.modal{background:#fff;border-radius:14px;padding:24px;width:min(580px,100%);max-height:90vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.modal h3{font-size:17px;margin-bottom:16px}
+.modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}
+.modal .hint{font-size:12px;color:var(--mut);margin-top:12px}
+.install-btn{position:fixed;left:20px;bottom:20px;z-index:55;background:var(--acc);color:#1f1300;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.22)}
+.install-btn[hidden]{display:none}
+
+/* Log masuk */
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,var(--navy),#2c4f8f)}
+.auth .box{background:#fff;border-radius:16px;padding:30px;width:min(420px,100%);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.auth .brand-lg{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.auth .brand-lg b{font-size:19px;color:var(--navy)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#f2f4f7;border-radius:10px;padding:4px;margin-bottom:20px}
+.seg button{border:0;background:none;padding:9px;border-radius:7px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+.banner{background:var(--info-bg);color:#1e3a8a;border-radius:10px;padding:12px 14px;margin-bottom:18px;font-size:13px}
+pre{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);padding:14px;border-radius:8px;font-size:12.5px;line-height:1.6;margin:10px 0 0}
+details summary{cursor:pointer;color:var(--navy);font-weight:600;margin-top:14px}
+.tcard .chips{justify-content:flex-end}
+
+/* Dashboard TV */
+.tv{position:fixed;inset:0;background:linear-gradient(160deg,var(--navy),#2c4f8f);color:#fff;padding:36px;overflow:auto;z-index:30}
+.tv .card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+.tv .stat .l{color:#c9d4ea;font-size:16px}
+.tv .stat .v{color:var(--acc);font-size:60px}
+.tv h1{color:#fff}
+
+/* Telefon */
+@media(max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .brand{padding:0 8px 0 0}
+  .nav-wrap{flex-direction:row;flex-wrap:wrap;gap:6px}
+  .nav-btn{width:auto;padding:7px 11px;font-size:13px}
+  .sec{display:none}
+  .top{padding:12px 16px}
+  .content{padding:18px 16px}
+  .detail{grid-template-columns:1fr}
+  .detail aside.card{position:static}
+  .toast{left:16px;right:16px;bottom:76px;max-width:none}
+  .install-btn{left:16px;bottom:16px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<button class="install-btn" id="install-btn" hidden>Pasang app</button>
+<script>
+const KEY='sewabilik_proto_v1', SKEY='sewabilik_sesi';
+const VIEWS={
+  penyewa:[['cari','Cari listing'],['mohon','Permohonan saya'],['sewa','Sewa saya']],
+  pemilik:[['prop','Property saya'],['masuk','Permohonan masuk'],['aktif','Penyewa aktif']],
+  admin:[['dash','Dashboard'],['pengguna','Pengguna'],['tetapan','Tetapan']]
+};
+const MODE_LABEL={penyewa:'Penyewa',pemilik:'Pemilik',admin:'Admin'};
+const JENIS=['Rumah penuh','Bilik sewa','Kondo','Kedai'];
+const PERABOT={lengkap:'Perabot lengkap',separa:'Separa perabot',tiada:'Tiada perabot'};
+const TEMPOH={harian:'hari',bulanan:'bulan',tahunan:'tahun'};
+
+let db=null;
+let S={userId:null,mode:'penyewa',view:'cari',detail:null,authTab:'login',filter:{bandar:'',jenis:'',tempoh:'',max:'',perabot:''},tv:false};
+
+const uid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=n=>'RM '+Number(n||0).toLocaleString('ms-MY');
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>fmt(new Date());
+const addM=(s,i)=>{const d=new Date(s+'T00:00:00');d.setMonth(d.getMonth()+i);return fmt(d)};
+const opts=(list,val)=>list.map(([k,v])=>`<option value="${k}" ${val===k?'selected':''}>${v}</option>`).join('');
+const badgeApp=s=>{const c=s==='diterima'?'ok':s==='ditolak'?'bad':'warn';const t=s==='diterima'?'Diterima':s==='ditolak'?'Ditolak':'Menunggu';return `<span class="badge ${c}">${t}</span>`};
+const badgeUnit=u=>u.status==='kosong'?'<span class="badge ok">Kosong</span>':'<span class="badge warn">Berpenyewa</span>';
+
+function load(){
+  try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}
+  if(!db){
+    db={users:[{id:'adm1',nama:'Admin Demo',emel:'admin@demo.my',telefon:'',peranan:['penyewa','pemilik'],admin:true,sah:true}],
+        properties:[],apps:[],tenancies:[],payments:[],settings:{eduti:false},visits:0};
+  }
+  db.visits=(db.visits||0)+1;
+  try{S.userId=localStorage.getItem(SKEY)||null}catch(e){}
+  save();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(SKEY,S.userId||'')}catch(e){}}
+
+const me=()=>db.users.find(u=>u.id===S.userId);
+const canManage=p=>p.ownerId===S.userId||p.managers.some(m=>m.userId===S.userId);
+const myProps=()=>db.properties.filter(canManage);
+const findUnit=id=>{for(const p of db.properties){const u=p.units.find(x=>x.id===id);if(u)return{p,u}}return null};
+const nameOf=id=>{const u=db.users.find(x=>x.id===id);return u?u.nama:'-'};
+const myUnitIds=()=>new Set(myProps().flatMap(p=>p.units.map(u=>u.id)));
+const stats=()=>[
+  ['Jumlah pengguna',db.users.length],
+  ['Penyewa',db.users.filter(u=>u.peranan.includes('penyewa')).length],
+  ['Pemilik',db.users.filter(u=>u.peranan.includes('pemilik')).length],
+  ['Penyewa aktif',db.tenancies.filter(t=>t.status==='aktif').length],
+  ['Property',db.properties.length],
+  ['Pelawat',db.visits]
+];
+
+function toast(msg,type){
+  const t=document.createElement('div');
+  t.className='toast '+(type||'');
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+function openModal(title,body){
+  document.getElementById('modal').innerHTML=`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true"><h3>${title}</h3>${body}</div></div>`;
+}
+function closeModal(){document.getElementById('modal').innerHTML=''}
+
+function agreeText(t){
+  const f=findUnit(t.unitId);
+  return `PERJANJIAN SEWA (DRAF PROTOTAIP)
+
+Pemilik : ${nameOf(t.pemilikId)}
+Penyewa : ${nameOf(t.penyewaId)}
+Property: ${f?f.p.nama+', '+f.p.alamat+', '+f.p.bandar:'-'}
+Unit    : ${f?f.u.nama:'-'}
+Keluasan: ${f&&f.u.keluasan?f.u.keluasan+' kaki persegi':'-'}
+Perabot : ${(f&&PERABOT[f.u.perabot])||'-'}
+
+Kadar sewa : ${RM(t.harga)} setiap ${TEMPOH[t.tempoh]||t.tempoh}
+Tarikh mula: ${t.mula}
+Tempoh     : ${t.tempoh==='bulanan'?'berterusan, bayaran bulanan':'mengikut tempoh yang dipersetujui'}
+
+1. Penyewa bersetuju membayar sewa mengikut jadual.
+2. Pemilik bersetuju menyerahkan unit dalam keadaan boleh diduduki.
+3. Kedua-dua pihak tertakluk kepada syarat yang dipersetujui dalam app.
+
+Nota: templat ini belum disahkan oleh peguam.${db.settings.eduti?'\nModul e-Duti Setem aktif. Integrasi setem belum dibina; tiada rujukan setem dijana.':''}`;
+}
+
+function pageHead(title,sub,actions){
+  return `<div class="page-h"><div><h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</div>${actions?`<div class="row">${actions}</div>`:''}</div>`;
+}
+function emptyState(title,text){
+  return `<div class="card empty"><b>${title}</b>${text}</div>`;
+}
+function navBtn(a,id,label,on){
+  return `<button class="nav-btn ${on?'on':''}" data-a="${a}" data-id="${id}">${label}</button>`;
+}
+
+/* ---------- Log masuk ---------- */
+function vAuth(){
+  const tab=S.authTab;
+  const form=tab==='login'
+    ?`<form data-f="login" class="form-stack">
+        <label class="f">Emel<input name="emel" type="email" required placeholder="nama@email.com" autocomplete="email"></label>
+        <button class="btn block">Log masuk</button>
+        <p class="muted" style="font-size:12px">Demo admin: admin@demo.my</p>
+      </form>`
+    :`<form data-f="daftar" class="form-stack">
+        <label class="f">Nama penuh<input name="nama" required></label>
+        <label class="f">Emel<input name="emel" type="email" required autocomplete="email"></label>
+        <label class="f">Telefon<input name="telefon" type="tel" autocomplete="tel"></label>
+        <div class="f">Saya ingin
+          <div class="row" style="gap:8px">
+            <label class="chk"><input type="checkbox" name="peranan" value="penyewa" checked> Menyewa</label>
+            <label class="chk"><input type="checkbox" name="peranan" value="pemilik"> Menyewakan</label>
+          </div>
+        </div>
+        <button class="btn acc block">Daftar akaun</button>
+      </form>`;
+  return `<div class="auth"><div class="box">
+    <div class="brand-lg"><span class="logo">S</span><div><b>SewaBilik</b><div class="muted" style="font-size:13px">Urus bilik dan rumah sewa anda</div></div></div>
+    <div class="seg">
+      <button class="${tab==='login'?'on':''}" data-a="authTab" data-id="login">Log masuk</button>
+      <button class="${tab==='daftar'?'on':''}" data-a="authTab" data-id="daftar">Daftar</button>
+    </div>
+    ${form}
+    <p class="muted" style="font-size:12px;margin-top:18px">Prototaip: tiada kata laluan. Data disimpan dalam pelayar ini sahaja.</p>
+  </div></div>`;
+}
+
+/* ---------- Kerangka ---------- */
+function shell(u){
+  const modes=[];
+  if(u.peranan.includes('penyewa'))modes.push('penyewa');
+  if(u.peranan.includes('pemilik'))modes.push('pemilik');
+  if(u.admin)modes.push('admin');
+  if(!modes.includes(S.mode)){S.mode=modes[0];S.view=VIEWS[S.mode][0][0];S.detail=null}
+  if(!VIEWS[S.mode].some(v=>v[0]===S.view))S.view=VIEWS[S.mode][0][0];
+  const navModes=modes.length>1?`<div class="sec">Mod</div>${modes.map(m=>navBtn('mode',m,MODE_LABEL[m],m===S.mode)).join('')}`:'';
+  const navViews=`<div class="sec">${MODE_LABEL[S.mode]}</div>${VIEWS[S.mode].map(([k,l])=>navBtn('view',k,l,k===S.view)).join('')}`;
+  const tarikh=new Date().toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  return `<div class="app">
+    <aside class="side">
+      <div class="brand"><span class="logo">S</span>SewaBilik</div>
+      <div class="nav-wrap">${navModes}${navViews}</div>
+    </aside>
+    <div class="main">
+      <div class="top">
+        <span class="muted">${tarikh}</span>
+        <div class="row"><span><b>${esc(u.nama)}</b></span><button class="btn line sm" data-a="logout">Log keluar</button></div>
+      </div>
+      <div class="content">${S.detail?vDetail():vMain()}</div>
+    </div>
+  </div>
+  ${S.tv?vTV():''}`;
+}
+
+function vMain(){
+  const map={'penyewa.cari':vCari,'penyewa.mohon':vMohon,'penyewa.sewa':vSewa,
+    'pemilik.prop':vProp,'pemilik.masuk':vMasuk,'pemilik.aktif':vAktif,
+    'admin.dash':vDash,'admin.pengguna':vPengguna,'admin.tetapan':vTetapan};
+  return (map[S.mode+'.'+S.view]||vCari)();
+}
+
+/* ---------- Penyewa ---------- */
+function cardListing(p,un){
+  return `<div class="card listing" data-a="openUnit" data-id="${un.id}">
+    <div class="ph"><span>${esc(p.jenis)}</span>${badgeUnit(un)}</div>
+    <div class="body">
+      <h3>${esc(un.nama)}</h3>
+      <div class="muted">${esc(p.nama)} · ${esc(p.bandar)}</div>
+      <div class="chips" style="margin-top:4px">
+        <span class="badge">${un.keluasan?esc(un.keluasan)+' kps':'Luas tidak dinyatakan'}</span>
+        <span class="badge">${esc(PERABOT[un.perabot]||'Perabot tidak dinyatakan')}</span>
+      </div>
+      <div class="price">${RM(un.harga)} <span class="per">/ ${esc(TEMPOH[un.tempoh]||un.tempoh)}</span></div>
+    </div>
+  </div>`;
+}
+
+function vCari(){
+  const f=S.filter,rows=[];
+  db.properties.forEach(p=>p.units.forEach(un=>{
+    if(f.bandar&&!p.bandar.toLowerCase().includes(f.bandar.toLowerCase()))return;
+    if(f.jenis&&p.jenis!==f.jenis)return;
+    if(f.tempoh&&un.tempoh!==f.tempoh)return;
+    if(f.perabot&&un.perabot!==f.perabot)return;
+    if(f.max&&un.harga>Number(f.max))return;
+    rows.push({p,un});
+  }));
+  return pageHead('Cari bilik dan rumah','Cari listing mengikut lokasi, jenis, tempoh, perabot dan harga.')+
+  `<form class="card filters" data-f="filter">
+    <label class="f">Bandar<input name="bandar" value="${esc(f.bandar)}" placeholder="cth: Shah Alam"></label>
+    <label class="f">Jenis<select name="jenis"><option value="">Semua jenis</option>${JENIS.map(j=>`<option ${f.jenis===j?'selected':''}>${j}</option>`).join('')}</select></label>
+    <label class="f">Tempoh<select name="tempoh"><option value="">Semua</option>${opts(Object.entries(TEMPOH),f.tempoh)}</select></label>
+    <label class="f">Perabot<select name="perabot"><option value="">Semua</option>${opts(Object.entries(PERABOT),f.perabot)}</select></label>
+    <label class="f">Harga maks (RM)<input name="max" type="number" min="0" value="${esc(f.max)}"></label>
+    <button class="btn">Tapis</button>
+  </form>
+  <p class="muted" style="margin:18px 0 12px">${rows.length} listing dijumpai</p>
+  ${rows.length?`<div class="grid">${rows.map(({p,un})=>cardListing(p,un)).join('')}</div>`
+    :emptyState('Tiada listing sepadan','Cuba longgarkan penapis atau semak semula nanti.')}`;
+}
+
+function vDetail(){
+  const d=S.detail;
+  if(d.t==='unit'){
+    const f=findUnit(d.id);
+    if(!f){S.detail=null;return vMain()}
+    const {p,u}=f;
+    const owner=canManage(p);
+    const sudah=db.apps.some(a=>a.unitId===u.id&&a.penyewaId===S.userId&&a.status==='menunggu');
+    let aksi;
+    if(owner)aksi=`<p class="muted">Ini listing anda. Urus dari halaman property.</p>
+      <button class="btn line block" style="margin-top:12px" data-a="openProp" data-id="${p.id}">Urus property</button>`;
+    else if(u.status!=='kosong')aksi=`<p class="muted">Unit ini sudah berpenyewa.</p>`;
+    else aksi=`<form data-f="mohon" data-uid="${u.id}" class="form-stack">
+        <label class="f">Tarikh mula<input type="date" name="mula" value="${today()}" required></label>
+        <button class="btn acc block" ${sudah?'disabled':''}>${sudah?'Permohonan dihantar':'Mohon sewa'}</button>
+        ${sudah?'<p class="muted" style="font-size:12px">Anda sudah ada permohonan menunggu untuk unit ini.</p>':''}
+      </form>`;
+    return `<div class="crumb"><button class="btn line sm" data-a="close">← Kembali</button></div>
+    <div class="detail">
+      <div class="card">
+        <div class="ph-lg"><span>${esc(p.jenis)}</span></div>
+        <h2 style="margin-top:18px">${esc(u.nama)}</h2>
+        <p class="muted" style="margin-top:4px">${esc(p.nama)} · ${esc(p.alamat)}, ${esc(p.bandar)}</p>
+        <div class="chips" style="margin-top:12px">${badgeUnit(u)}</div>
+        <dl class="specs" style="margin-top:22px">
+          <div><dt>Harga sewa</dt><dd>${RM(u.harga)} / ${esc(TEMPOH[u.tempoh]||u.tempoh)}</dd></div>
+          <div><dt>Keluasan</dt><dd>${u.keluasan?esc(u.keluasan)+' kaki persegi':'Tidak dinyatakan'}</dd></div>
+          <div><dt>Perabot</dt><dd>${esc(PERABOT[u.perabot]||'Tidak dinyatakan')}</dd></div>
+          <div><dt>Jenis</dt><dd>${esc(p.jenis)}</dd></div>
+        </dl>
+      </div>
+      <aside class="card"><h3>Permohonan sewa</h3><div style="margin-top:14px">${aksi}</div></aside>
+    </div>`;
+  }
+  const p=db.properties.find(x=>x.id===d.id);
+  if(!p||!canManage(p)){S.detail=null;return vMain()}
+  const isOwner=p.ownerId===S.userId;
+  const bilik=p.jenis==='Bilik sewa';
+  const occ=p.units.filter(u=>u.status!=='kosong').length;
+  const actions=(bilik?`<button class="btn" data-a="modalUnit" data-id="${p.id}">Tambah bilik</button>`:'')
+    +(isOwner?`<button class="btn line" data-a="modalMgr" data-id="${p.id}">Lantik pengurus</button>`:'');
+  return `<div class="crumb"><button class="btn line sm" data-a="close">← Kembali</button></div>
+  ${pageHead(esc(p.nama),`${esc(p.jenis)} · ${esc(p.alamat)}, ${esc(p.bandar)} · Pemilik: ${esc(nameOf(p.ownerId))}`,actions)}
+  <div class="stats">
+    <div class="card stat"><div class="l">Jumlah unit</div><div class="v">${p.units.length}</div></div>
+    <div class="card stat"><div class="l">Berpenyewa</div><div class="v">${occ}</div></div>
+    <div class="card stat"><div class="l">Kosong</div><div class="v">${p.units.length-occ}</div></div>
+  </div>
+  <div class="card tbl" style="padding:0">
+    <table>
+      <thead><tr><th>Unit</th><th>Keluasan</th><th>Perabot</th><th>Harga</th><th>Tempoh</th><th>Status</th></tr></thead>
+      <tbody>
+        ${p.units.map(u=>`<tr>
+          <td><b>${esc(u.nama)}</b></td>
+          <td>${u.keluasan?esc(u.keluasan)+' kps':'-'}</td>
+          <td>${esc(PERABOT[u.perabot]||'-')}</td>
+          <td>${RM(u.harga)}</td>
+          <td>${esc(TEMPOH[u.tempoh]||u.tempoh)}</td>
+          <td>${badgeUnit(u)}</td>
+        </tr>`).join('')||'<tr><td colspan="6" class="muted">Tiada unit lagi.</td></tr>'}
+      </tbody>
+    </table>
+  </div>
+  ${isOwner?`<div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>Pengurus</h3></div>
+    ${p.managers.length?p.managers.map(m=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">
+      <span>${esc(nameOf(m.userId))}</span>
+      <button class="btn danger sm" data-a="delMgr" data-id="${p.id}" data-x="${m.userId}">Buang</button>
+    </div>`).join(''):'<p class="muted">Tiada pengurus dilantik.</p>'}
+    <p class="muted" style="font-size:12px;margin-top:10px">Pengurus boleh urus unit dan permohonan, tetapi tidak boleh tukar pemilik atau tutup property.</p>
+  </div>`:''}`;
+}
+
+function cardTenancy(t,role){
+  const f=findUnit(t.unitId);
+  const pays=db.payments.filter(p=>p.tenancyId===t.id);
+  const dibayar=pays.filter(p=>p.status==='dibayar').length;
+  const perluTandatangan=role==='pemilik'?!t.pemilikSah:!t.penyewaSah;
+  const aktif=t.status==='aktif';
+  const sah=t.pemilikSah&&t.penyewaSah;
+  return `<div class="card tcard">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div>
+        <h3>${esc(f?f.u.nama:'-')}</h3>
+        <div class="muted" style="margin-top:2px">${esc(f?f.p.nama:'')} · ${role==='pemilik'?'Penyewa: '+esc(nameOf(t.penyewaId)):'Pemilik: '+esc(nameOf(t.pemilikId))}</div>
+      </div>
+      <div class="chips">
+        <span class="badge ${aktif?'ok':''}">${aktif?'Aktif':'Tamat'}</span>
+        <span class="badge ${sah?'ok':'warn'}">Perjanjian ${sah?'ditandatangani':'belum lengkap'}</span>
+      </div>
+    </div>
+    <dl class="specs" style="margin:18px 0">
+      <div><dt>Kadar sewa</dt><dd>${RM(t.harga)} / ${esc(TEMPOH[t.tempoh]||t.tempoh)}</dd></div>
+      <div><dt>Tarikh mula</dt><dd>${t.mula}</dd></div>
+      <div><dt>Bayaran</dt><dd>${dibayar} / ${pays.length} dijelaskan</dd></div>
+    </dl>
+    <div class="row">
+      ${perluTandatangan&&aktif?`<button class="btn acc sm" data-a="sign" data-id="${t.id}" data-x="${role}">Tandatangan sebagai ${role==='pemilik'?'pemilik':'penyewa'}</button>`:''}
+      ${role==='pemilik'&&aktif?`<button class="btn danger sm" data-a="endT" data-id="${t.id}">Tamatkan sewa</button>`:''}
+    </div>
+    <details><summary>Lihat perjanjian</summary><pre>${esc(agreeText(t))}</pre></details>
+    ${pays.length?`<div class="tbl" style="margin-top:16px;border:1px solid var(--line);border-radius:10px"><table>
+      <thead><tr><th>Tarikh tertunggak</th><th>Jumlah</th><th>Status</th><th></th></tr></thead>
+      <tbody>${pays.map(p=>`<tr>
+        <td>${p.due}</td><td>${RM(p.jumlah)}</td>
+        <td>${p.status==='dibayar'?'<span class="badge ok">Dibayar</span>':'<span class="badge warn">Belum</span>'}</td>
+        <td style="text-align:right">${p.status!=='dibayar'&&role==='penyewa'?`<button class="btn sm line" data-a="paid" data-id="${p.id}">Tandakan dibayar</button>`:''}</td>
+      </tr>`).join('')}</tbody>
+    </table></div>`:''}
+  </div>`;
+}
+
+function vSewa(){
+  const list=db.tenancies.filter(t=>t.penyewaId===S.userId);
+  return pageHead('Sewa saya','Perjanjian, kadar dan rekod bayaran anda.')+
+  `<div class="banner">Bayaran dalam prototaip ini ditanda secara manual. Sambungan ke gerbang bayaran (cth: ToyyibPay) belum dibina.</div>
+  ${list.length?list.map(t=>cardTenancy(t,'penyewa')).join(''):emptyState('Belum ada sewa aktif','Cari bilik dan hantar permohonan untuk bermula.')}`;
+}
+
+function vMohon(){
+  const list=db.apps.filter(a=>a.penyewaId===S.userId).sort((a,b)=>b.dibuat.localeCompare(a.dibuat));
+  if(!list.length)return pageHead('Permohonan saya','Semua permohonan sewa yang anda hantar.')+emptyState('Belum ada permohonan','Cari bilik dan hantar permohonan pertama anda.');
+  return pageHead('Permohonan saya','Semua permohonan sewa yang anda hantar.')+
+  `<div class="card tbl" style="padding:0"><table>
+    <thead><tr><th>Unit</th><th>Tarikh mula</th><th>Status</th></tr></thead>
+    <tbody>${list.map(a=>{const f=findUnit(a.unitId);return `<tr>
+      <td><b>${esc(f?f.u.nama:'-')}</b><div class="muted">${esc(f?f.p.nama:'')}</div></td>
+      <td>${a.mula}</td><td>${badgeApp(a.status)}</td></tr>`}).join('')}</tbody>
+  </table></div>`;
+}
+
+/* ---------- Pemilik ---------- */
+function vProp(){
+  const ps=myProps();
+  return pageHead('Property saya','Urus rumah, bilik dan kondo yang anda miliki atau diurus.',
+    `<button class="btn" data-a="modalProp">Tambah property</button>`)+
+  (ps.length?`<div class="grid">${ps.map(p=>{
+    const occ=p.units.filter(u=>u.status!=='kosong').length;
+    return `<div class="card listing" data-a="openProp" data-id="${p.id}">
+      <div class="ph"><span>${esc(p.jenis)}</span>${p.ownerId!==S.userId?'<span class="badge">Pengurus</span>':''}</div>
+      <div class="body">
+        <h3>${esc(p.nama)}</h3>
+        <div class="muted">${esc(p.bandar)}</div>
+        <div class="chips" style="margin-top:4px"><span class="badge">${p.units.length} unit</span><span class="badge ok">${p.units.length-occ} kosong</span><span class="badge warn">${occ} berpenyewa</span></div>
+      </div>
+    </div>`}).join('')}</div>`
+  :emptyState('Belum ada property','Tambah property pertama anda untuk mula menerima permohonan.'));
+}
+
+function vMasuk(){
+  const ids=myUnitIds();
+  const list=db.apps.filter(a=>ids.has(a.unitId)).sort((a,b)=>b.dibuat.localeCompare(a.dibuat));
+  if(!list.length)return pageHead('Permohonan masuk','Terima atau tolak permohonan sewa.')+emptyState('Tiada permohonan','Permohonan baharu akan muncul di sini.');
+  return pageHead('Permohonan masuk','Terima atau tolak permohonan sewa.')+
+  `<div class="card tbl" style="padding:0"><table>
+    <thead><tr><th>Penyewa</th><th>Unit</th><th>Tarikh mula</th><th>Status</th><th></th></tr></thead>
+    <tbody>${list.map(a=>{const f=findUnit(a.unitId);return `<tr>
+      <td><b>${esc(nameOf(a.penyewaId))}</b></td>
+      <td>${esc(f?f.u.nama:'-')}<div class="muted">${esc(f?f.p.nama:'')}</div></td>
+      <td>${a.mula}</td>
+      <td>${badgeApp(a.status)}</td>
+      <td style="text-align:right">${a.status==='menunggu'?`<div class="row" style="justify-content:flex-end"><button class="btn sm" data-a="accept" data-id="${a.id}">Terima</button><button class="btn sm line" data-a="reject" data-id="${a.id}">Tolak</button></div>`:''}</td>
+    </tr>`}).join('')}</tbody>
+  </table></div>`;
+}
+
+function vAktif(){
+  const ids=myUnitIds();
+  const list=db.tenancies.filter(t=>ids.has(t.unitId));
+  return pageHead('Penyewa aktif','Perjanjian, bayaran dan tamat sewa.')+
+  (list.length?list.map(t=>cardTenancy(t,'pemilik')).join(''):emptyState('Tiada penyewa lagi','Penyewa aktif akan muncul selepas permohonan diterima.'));
+}
+
+/* ---------- Admin ---------- */
+function vDash(){
+  return pageHead('Dashboard admin','Gambaran keseluruhan platform.',`<button class="btn" data-a="tv">Buka paparan TV</button>`)+
+  `<div class="stats">${stats().map(([l,v])=>`<div class="card stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
+  <div class="card"><h3>Modul e-Duti Setem</h3>
+    <p class="muted" style="margin-top:6px">Status: ${db.settings.eduti?'<span class="badge ok">Aktif</span>':'<span class="badge">Tidak aktif</span>'}</p>
+  </div>`;
+}
+
+function vPengguna(){
+  return pageHead('Pengguna','Sahkan pengguna dan semak peranan mereka.')+
+  `<div class="card tbl" style="padding:0"><table>
+    <thead><tr><th>Nama</th><th>Emel</th><th>Peranan</th><th>Pengesahan</th></tr></thead>
+    <tbody>${db.users.map(u=>`<tr>
+      <td><b>${esc(u.nama)}</b></td><td>${esc(u.emel)}</td>
+      <td>${u.peranan.map(r=>MODE_LABEL[r]).join(', ')}${u.admin?' <span class="badge info">Admin</span>':''}</td>
+      <td>${u.sah?'<span class="badge ok">Disahkan</span>':'<span class="badge warn">Belum disahkan</span>'}
+        <div style="margin-top:6px"><button class="btn sm line" data-a="verify" data-id="${u.id}">${u.sah?'Batalkan pengesahan':'Sahkan'}</button></div></td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+function vTetapan(){
+  return pageHead('Tetapan','Konfigurasi modul platform.')+
+  `<div class="card"><h3>Modul e-Duti Setem</h3>
+    <p class="muted" style="margin:6px 0 14px">Apabila dimatikan, tiada maklumat setem dipaparkan kepada penyewa atau pemilik.</p>
+    <label class="chk"><input type="checkbox" data-a="eduti" ${db.settings.eduti?'checked':''}> Aktifkan modul</label>
+    <p class="muted" style="font-size:12px;margin-top:12px">Integrasi setem belum dibina dalam prototaip ini.</p>
+  </div>`;
+}
+
+function vTV(){
+  return `<div class="tv">
+    <div class="row" style="justify-content:space-between;margin-bottom:24px"><h1>Dashboard</h1><button class="btn acc" data-a="tvclose">Tutup</button></div>
+    <div class="stats">${stats().map(([l,v])=>`<div class="card stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
+  </div>`;
+}
+
+/* ---------- Tindakan ---------- */
+const ACT={
+  logout(){S.userId=null;S.detail=null;save();render()},
+  authTab(id){S.authTab=id;render()},
+  mode(m){S.mode=m;S.view=VIEWS[m][0][0];S.detail=null;render()},
+  view(v){S.view=v;S.detail=null;render()},
+  openUnit(id){S.detail={t:'unit',id};render();window.scrollTo(0,0)},
+  openProp(id){S.detail={t:'prop',id};render();window.scrollTo(0,0)},
+  close(){S.detail=null;render()},
+  modalProp(){openModal('Tambah property',`<form data-f="prop">
+    <div class="form-grid">
+      <label class="f" style="grid-column:1/-1">Nama property<input name="nama" required placeholder="cth: Rumah Teres Seksyen 7"></label>
+      <label class="f">Jenis<select name="jenis">${JENIS.map(j=>`<option>${j}</option>`).join('')}</select></label>
+      <label class="f">Bandar<input name="bandar" required></label>
+      <label class="f" style="grid-column:1/-1">Alamat<input name="alamat" required></label>
+      <label class="f">Keluasan (kaki persegi)<input name="keluasan" type="number" min="0"></label>
+      <label class="f">Perabot<select name="perabot">${opts(Object.entries(PERABOT),'')}</select></label>
+      <label class="f">Harga sewa (RM)<input name="harga" type="number" min="0"></label>
+      <label class="f">Tempoh<select name="tempoh">${opts(Object.entries(TEMPOH),'')}</select></label>
+    </div>
+    <p class="hint">Untuk bilik sewa, harga dan keluasan diisi pada setiap bilik selepas property disimpan.</p>
+    <div class="actions"><button type="button" class="btn line" data-a="closeModal">Batal</button><button class="btn">Simpan</button></div>
+  </form>`)},
+  modalUnit(id){openModal('Tambah bilik',`<form data-f="unit" data-pid="${id}">
+    <div class="form-grid">
+      <label class="f">Nama bilik<input name="nama" required placeholder="cth: Bilik 1"></label>
+      <label class="f">Keluasan (kaki persegi)<input name="keluasan" type="number" min="0"></label>
+      <label class="f">Perabot<select name="perabot">${opts(Object.entries(PERABOT),'')}</select></label>
+      <label class="f">Harga sewa (RM)<input name="harga" type="number" min="0" required></label>
+      <label class="f">Tempoh<select name="tempoh">${opts(Object.entries(TEMPOH),'')}</select></label>
+    </div>
+    <div class="actions"><button type="button" class="btn line" data-a="closeModal">Batal</button><button class="btn">Tambah bilik</button></div>
+  </form>`)},
+  modalMgr(id){openModal('Lantik pengurus',`<form data-f="mgr" data-pid="${id}" class="form-stack">
+    <label class="f">Emel pengurus<input name="emel" type="email" required placeholder="emel yang sudah berdaftar"></label>
+    <p class="hint" style="margin:0">Pengurus perlu sudah mendaftar dalam SewaBilik.</p>
+    <div class="actions"><button type="button" class="btn line" data-a="closeModal">Batal</button><button class="btn">Lantik</button></div>
+  </form>`)},
+  closeModal(){closeModal()},
+  accept(id){
+    const a=db.apps.find(x=>x.id===id);if(!a)return;
+    const f=findUnit(a.unitId);
+    if(!f||f.u.status!=='kosong'){toast('Unit sudah berpenyewa.','bad');render();return}
+    a.status='diterima';f.u.status='berpenyewa';
+    db.apps.forEach(x=>{if(x.unitId===a.unitId&&x.id!==a.id&&x.status==='menunggu')x.status='ditolak'});
+    db.tenancies.push({id:uid(),unitId:a.unitId,penyewaId:a.penyewaId,pemilikId:f.p.ownerId,harga:f.u.harga,tempoh:f.u.tempoh,mula:a.mula,status:'aktif',pemilikSah:false,penyewaSah:false});
+    const t=db.tenancies[db.tenancies.length-1];
+    const n=f.u.tempoh==='bulanan'?12:1;
+    for(let i=0;i<n;i++)db.payments.push({id:uid(),tenancyId:t.id,due:addM(a.mula,i),jumlah:f.u.harga,status:'belum'});
+    save();toast('Permohonan diterima. Perjanjian sedia untuk ditandatangani.','ok');render();
+  },
+  reject(id){
+    const a=db.apps.find(x=>x.id===id);
+    if(a){a.status='ditolak';save();toast('Permohonan ditolak.')}
+    render();
+  },
+  sign(id,el){
+    const role=el.dataset.x;
+    const tn=db.tenancies.find(x=>x.id===id);if(!tn)return;
+    const f=findUnit(tn.unitId);
+    if(role==='pemilik'){if(!(f&&canManage(f.p)))return;tn.pemilikSah=true}
+    else{if(tn.penyewaId!==S.userId)return;tn.penyewaSah=true}
+    save();toast('Perjanjian ditandatangani.','ok');render();
+  },
+  endT(id){
+    const tn=db.tenancies.find(x=>x.id===id);if(!tn)return;
+    const f=findUnit(tn.unitId);if(!f||!canManage(f.p))return;
+    tn.status='tamat';f.u.status='kosong';save();toast('Sewa ditamatkan. Unit kembali kosong.');render();
+  },
+  paid(id){
+    const p=db.payments.find(x=>x.id===id);
+    if(p){p.status='dibayar';p.tarikhBayar=today();save();toast('Bayaran ditandakan.','ok')}
+    render();
+  },
+  delMgr(id,el){
+    const p=db.properties.find(x=>x.id===id);
+    if(!p||p.ownerId!==S.userId)return;
+    p.managers=p.managers.filter(m=>m.userId!==el.dataset.x);
+    save();toast('Pengurus dibuang.');render();
+  },
+  verify(id){
+    const u=db.users.find(x=>x.id===id);
+    if(u){u.sah=!u.sah;save();toast(u.sah?'Pengguna disahkan.':'Pengesahan dibatalkan.','ok')}
+    render();
+  },
+  eduti(id,el){db.settings.eduti=el.checked;save();toast(el.checked?'Modul e-Duti Setem diaktifkan.':'Modul e-Duti Setem dimatikan.');render()},
+  tv(){S.tv=true;render()},
+  tvclose(){S.tv=false;render()}
+};
+
+/* ---------- Borang ---------- */
+const FORM={
+  login(f){
+    const u=db.users.find(x=>x.emel===f.emel.value.trim().toLowerCase());
+    if(!u){toast('Emel tidak dijumpai. Sila daftar dahulu.','bad');return}
+    S.userId=u.id;
+    S.mode=u.peranan.includes('penyewa')?'penyewa':(u.peranan.includes('pemilik')?'pemilik':'admin');
+    S.view=VIEWS[S.mode][0][0];S.detail=null;save();render();
+  },
+  daftar(f){
+    const emel=f.emel.value.trim().toLowerCase();
+    if(db.users.some(x=>x.emel===emel)){toast('Emel sudah didaftarkan.','bad');return}
+    const peranan=[...f.querySelectorAll('input[name=peranan]:checked')].map(x=>x.value);
+    if(!peranan.length){toast('Pilih sekurang-kurangnya satu peranan.','bad');return}
+    const u={id:uid(),nama:f.nama.value.trim(),emel,telefon:f.telefon.value.trim(),peranan,admin:false,sah:false};
+    db.users.push(u);S.userId=u.id;S.mode=peranan[0];S.view=VIEWS[S.mode][0][0];S.detail=null;
+    save();toast('Akaun dicipta. Selamat datang!','ok');render();
+  },
+  filter(f){
+    S.filter={bandar:f.bandar.value.trim(),jenis:f.jenis.value,tempoh:f.tempoh.value,perabot:f.perabot.value,max:f.max.value};
+    render();
+  },
+  prop(f){
+    const jenis=f.jenis.value,harga=Number(f.harga.value||0);
+    if(jenis!=='Bilik sewa'&&harga<=0){toast('Masukkan harga sewa.','bad');return}
+    const p={id:uid(),ownerId:S.userId,nama:f.nama.value.trim(),jenis,alamat:f.alamat.value.trim(),bandar:f.bandar.value.trim(),managers:[],units:[]};
+    if(jenis!=='Bilik sewa')p.units.push({id:uid(),nama:'Keseluruhan',keluasan:Number(f.keluasan.value||0),perabot:f.perabot.value,harga,tempoh:f.tempoh.value,status:'kosong'});
+    db.properties.push(p);save();closeModal();toast('Property disimpan.','ok');
+    S.detail={t:'prop',id:p.id};render();
+  },
+  unit(f){
+    const p=db.properties.find(x=>x.id===f.dataset.pid);
+    if(!p||!canManage(p))return;
+    p.units.push({id:uid(),nama:f.nama.value.trim(),keluasan:Number(f.keluasan.value||0),perabot:f.perabot.value,harga:Number(f.harga.value),tempoh:f.tempoh.value,status:'kosong'});
+    save();closeModal();toast('Bilik ditambah.','ok');render();
+  },
+  mgr(f){
+    const p=db.properties.find(x=>x.id===f.dataset.pid);
+    if(!p||p.ownerId!==S.userId)return;
+    const u=db.users.find(x=>x.emel===f.emel.value.trim().toLowerCase());
+    if(!u){toast('Pengguna tidak dijumpai. Minta mereka daftar dahulu.','bad');return}
+    if(u.id===p.ownerId||p.managers.some(m=>m.userId===u.id)){toast('Pengguna ini sudah pemilik atau pengurus.','bad');return}
+    p.managers.push({userId:u.id});save();closeModal();toast('Pengurus dilantik.','ok');render();
+  },
+  mohon(f){
+    const x=findUnit(f.dataset.uid);
+    if(!x||x.u.status!=='kosong'||canManage(x.p))return;
+    if(db.apps.some(a=>a.unitId===x.u.id&&a.penyewaId===S.userId&&a.status==='menunggu')){toast('Anda sudah ada permohonan untuk unit ini.','bad');return}
+    db.apps.push({id:uid(),unitId:x.u.id,penyewaId:S.userId,status:'menunggu',mula:f.mula.value||today(),dibuat:today()});
+    save();toast('Permohonan dihantar.','ok');
+    S.view='mohon';S.detail=null;render();
+  }
+};
+
+/* ---------- Pengendalian ---------- */
+function render(){
+  const app=document.getElementById('app');
+  const u=me();
+  if(!S.userId||!u){S.userId=null;app.innerHTML=vAuth();return}
+  app.innerHTML=shell(u);
+}
+document.addEventListener('click',e=>{
+  if(e.target.classList&&e.target.classList.contains('modal-bg')){closeModal();return}
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const fn=ACT[el.dataset.a];if(fn)fn(el.dataset.id,el);
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  const fn=FORM[e.target.dataset.f];if(fn)fn(e.target);
+});
+
+/* ---------- Pemasangan sebagai app ---------- */
+let deferredPrompt=null;
+const installBtn=document.getElementById('install-btn');
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  if(!isStandalone())installBtn.hidden=false;
+});
+installBtn.addEventListener('click',async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  installBtn.hidden=true;
+});
+window.addEventListener('appinstalled',()=>{installBtn.hidden=true;deferredPrompt=null;toast('SewaBilik dipasang pada telefon anda.','ok')});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!isStandalone()){
+  setTimeout(()=>toast('Di iPhone: tekan butang Kongsi, kemudian pilih "Tambah ke Skrin Utama".'),2500);
+}
+
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+}
+
+load();
+setInterval(()=>{if(S.tv)render()},5000);
+render();
+</script>
+</body>
+</html>
