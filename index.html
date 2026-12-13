@@ -171,6 +171,54 @@ details summary{cursor:pointer;color:var(--navy);font-weight:600;margin-top:14px
 .seg.mini{margin:0;display:inline-grid;grid-template-columns:auto auto}
 .seg.mini button{padding:6px 14px}
 
+/* Perjanjian */
+.steps{display:flex;gap:8px;margin:16px 0 4px;padding:0;flex-wrap:wrap}
+.steps li{list-style:none;flex:1 1 120px;font-size:12px;font-weight:600;color:var(--mut);border-top:3px solid var(--line);padding-top:6px}
+.steps li.done{color:var(--ok);border-color:var(--ok)}
+.steps li.now{color:var(--navy);border-color:var(--acc)}
+.tcard .specs{margin-top:16px}
+.small{font-size:12px;font-weight:500;color:var(--mut)}
+details.pays{margin-top:16px;border-top:1px solid var(--line);padding-top:4px}
+.docview{position:fixed;inset:0;z-index:65;background:#525659;display:flex;flex-direction:column}
+.doc-bar{background:#2b2f33;color:#fff;display:flex;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap}
+.doc-bar .t{flex:1 1 160px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-scroll{flex:1;overflow:auto;padding:24px 12px 60px}
+.paper{background:#fff;color:#111;width:min(794px,100%);margin:0 auto;padding:56px 60px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-family:Georgia,"Times New Roman",serif;font-size:13.5px;line-height:1.6}
+.doc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:3px solid var(--navy);padding-bottom:12px;font-family:Inter,sans-serif}
+.doc-brand{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--navy);font-size:16px}
+.doc-ref{text-align:right;font-size:12px;color:#444}
+.paper .doc-title{font-family:inherit;text-align:center;font-size:22px;letter-spacing:.08em;color:#111;margin:22px 0 2px}
+.paper .doc-sub{text-align:center;color:#555;margin-bottom:8px}
+.paper h2{font-family:Inter,system-ui,sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);border-bottom:1px solid #d9dee8;padding-bottom:4px;margin:24px 0 10px}
+.doc-parties{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.doc-parties>div{border:1px solid #d9dee8;border-radius:6px;padding:12px}
+.lbl{font-family:Inter,sans-serif;font-size:10.5px;letter-spacing:.06em;color:#667085;font-weight:700;margin-bottom:4px}
+.doc-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.doc-tbl td,.doc-tbl tr:last-child td{padding:7px 10px;border:1px solid #e4e8f0;vertical-align:top}
+.doc-tbl td:first-child{width:38%;color:#555;background:#f9fafb}
+.doc-fasal{padding-left:20px;margin:0}
+.doc-fasal>li{margin-bottom:10px}
+.doc-fasal ol{padding-left:24px;margin:4px 0}
+.doc-sigs{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:8px}
+.sigbox{height:84px;display:flex;align-items:flex-end;border-bottom:1px solid #111}
+.sigbox img{max-height:80px;max-width:100%}
+.sigbox .none{color:#999;font-style:italic;font-size:12px;padding-bottom:6px}
+.doc-stamp{border:2px dashed var(--navy);border-radius:8px;padding:12px 14px;margin-top:22px;font-family:Inter,sans-serif;font-size:12.5px}
+.doc-foot{margin-top:28px;font-size:11px;color:#777;border-top:1px solid #e4e8f0;padding-top:8px;font-family:Inter,sans-serif}
+.sigpad{position:relative;border:1.5px dashed #b6c2d9;border-radius:10px;background:#fbfcff;height:190px;touch-action:none}
+.sigpad canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.sig-hint{position:absolute;left:12px;bottom:8px;font-size:12px;color:#98a2b3;pointer-events:none}
+@media(max-width:600px){.paper{padding:26px 20px;font-size:13px}.doc-parties,.doc-sigs{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4;margin:16mm}
+  body{background:#fff}
+  body>*:not(#doc){display:none!important}
+  .doc-bar{display:none!important}
+  .docview{position:static;background:#fff;display:block}
+  .doc-scroll{padding:0;overflow:visible}
+  .paper{box-shadow:none;width:auto;padding:0}
+}
+
 /* Telefon */
 @media(max-width:860px){
   .app{grid-template-columns:1fr}
@@ -191,6 +239,7 @@ details summary{cursor:pointer;color:var(--navy);font-weight:600;margin-top:14px
 <body>
 <div id="app"></div>
 <div id="modal"></div>
+<div id="doc"></div>
 <button class="install-btn" id="install-btn" hidden>Pasang app</button>
 <script>
 const KEY='sewabilik_proto_v1', SKEY='sewabilik_sesi';
@@ -199,6 +248,7 @@ const VIEWS={
   pemilik:[['prop','Property saya'],['masuk','Permohonan masuk'],['aktif','Penyewa aktif']],
   admin:[['dash','Dashboard'],['pengguna','Pengguna'],['tetapan','Tetapan']]
 };
+function viewsFor(m){return m==='admin'&&db&&db.settings.eduti?[VIEWS.admin[0],VIEWS.admin[1],['setem','e-Duti Setem'],VIEWS.admin[2]]:VIEWS[m]}
 const MODE_LABEL={penyewa:'Penyewa',pemilik:'Pemilik',admin:'Admin'};
 const JENIS=['Rumah penuh','Bilik sewa','Kondo','Kedai'];
 const PERABOT={lengkap:'Perabot lengkap',separa:'Separa perabot',tiada:'Tiada perabot'};
@@ -334,6 +384,208 @@ function initUnitMap(el){
   L.marker([f.p.lat,f.p.lng],{icon:pinIcon(RM(f.u.harga))}).addTo(m);
   if(S.myLoc)meDot(m,S.myLoc);
 }
+/* ---------- Perjanjian ---------- */
+let DOC=null,SIG=null;
+const SETEM={belum:['warn','Menunggu setem'],dihantar:['info','Dihantar ke LHDN'],selesai:['ok','Setem selesai']};
+function ensureTerms(t){
+  const bulan=t.tempoh==='tahunan'?t.harga/12:t.harga;
+  if(t.tempohN==null)t.tempohN=t.tempoh==='harian'?1:12;
+  if(t.depSekuriti==null)t.depSekuriti=t.tempoh==='harian'?0:Math.round(bulan*2);
+  if(t.depUtiliti==null)t.depUtiliti=t.tempoh==='harian'?0:Math.round(bulan*0.5);
+  if(!t.setem)t.setem={status:'belum',noSijil:'',tarikh:''};
+  if(!t.dibuat)t.dibuat=t.mula;
+  return t;
+}
+function genPayments(t){
+  if(db.payments.some(p=>p.tenancyId===t.id&&p.status==='dibayar'))return;
+  db.payments=db.payments.filter(p=>p.tenancyId!==t.id);
+  let n=1,step=0;
+  if(t.tempoh==='bulanan'){n=Math.max(1,t.tempohN);step=1}
+  else if(t.tempoh==='tahunan'){n=Math.max(1,Math.ceil(t.tempohN/12));step=12}
+  for(let i=0;i<n;i++)db.payments.push({id:uid(),tenancyId:t.id,due:addM(t.mula,i*step),jumlah:t.harga,status:'belum'});
+}
+function tamatOf(t){
+  const d=new Date(t.mula+'T00:00:00'),n=Math.max(1,Number(t.tempohN)||1);
+  if(t.tempoh==='harian')d.setDate(d.getDate()+n-1);else{d.setMonth(d.getMonth()+n);d.setDate(d.getDate()-1)}
+  return fmt(d);
+}
+const tempohLabel=t=>t.tempoh==='harian'?t.tempohN+' hari':t.tempohN+' bulan';
+const refNo=t=>'SB-'+t.mula.slice(0,4)+'-'+t.id.toUpperCase().slice(0,6);
+const tarikhMs=s=>s?new Date(s+'T00:00:00').toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'}):'-';
+function canSeeDoc(t){const f=findUnit(t.unitId);const u=me();return !!u&&(t.penyewaId===u.id||(f&&canManage(f.p))||u.admin)}
+function agreementData(t){
+  ensureTerms(t);
+  const f=findUnit(t.unitId),p=f&&f.p,u=f&&f.u;
+  const pem=db.users.find(x=>x.id===t.pemilikId)||{},pen=db.users.find(x=>x.id===t.penyewaId)||{};
+  const per=TEMPOH[t.tempoh]||t.tempoh;
+  const due=t.tempoh==='bulanan'?' pada atau sebelum hari ke-7 setiap bulan':t.tempoh==='tahunan'?' pada atau sebelum tarikh mula setiap tahun sewaan':' sebelum tarikh masuk';
+  const fasal=[
+    {h:'Tempoh dan Sewa',items:[
+      `Tuan Rumah bersetuju menyewakan Premis kepada Penyewa bagi tempoh ${tempohLabel(t)} bermula ${tarikhMs(t.mula)} hingga ${tarikhMs(tamatOf(t))}.`,
+      `Penyewa hendaklah membayar sewa sebanyak ${RM(t.harga)} setiap ${per}${due}.`,
+      'Bayaran sewa direkodkan melalui aplikasi SewaBilik sebagai bukti pembayaran.']},
+    {h:'Deposit',items:[
+      `Penyewa hendaklah membayar deposit sekuriti sebanyak ${RM(t.depSekuriti)} dan deposit utiliti sebanyak ${RM(t.depUtiliti)} sebelum memasuki Premis.`,
+      'Deposit akan dipulangkan tanpa faedah dalam tempoh 14 hari selepas perjanjian tamat, setelah ditolak sebarang tunggakan sewa, bil utiliti atau kos membaiki kerosakan selain haus dan lusuh biasa.']},
+    {h:'Kewajipan Penyewa',items:[
+      'Menggunakan Premis untuk tujuan kediaman sahaja.',
+      'Menjaga kebersihan dan keadaan Premis serta perabot yang disediakan.',
+      'Tidak menyewakan semula atau memindahkan hak sewaan kepada pihak lain tanpa kebenaran bertulis Tuan Rumah.',
+      'Membayar bil utiliti seperti yang dipersetujui oleh kedua-dua pihak.']},
+    {h:'Kewajipan Tuan Rumah',items:[
+      'Menyerahkan Premis dalam keadaan bersih dan boleh diduduki pada tarikh mula.',
+      'Membaiki kerosakan struktur dan kemudahan asas yang bukan disebabkan oleh Penyewa.',
+      'Memberi notis sekurang-kurangnya 24 jam sebelum memasuki Premis, kecuali dalam keadaan kecemasan.']},
+    {h:'Penamatan',items:[
+      'Mana-mana pihak boleh menamatkan perjanjian ini dengan memberi notis bertulis sekurang-kurangnya satu (1) bulan.',
+      'Sekiranya Penyewa gagal membayar sewa melebihi 14 hari dari tarikh akhir bayaran, Tuan Rumah berhak menamatkan perjanjian ini.']}
+  ];
+  if(db.settings.eduti)fasal.push({h:'Duti Setem',items:[
+    'Perjanjian ini hendaklah disetemkan menurut Akta Setem 1949 melalui sistem e-Duti Setem Lembaga Hasil Dalam Negeri Malaysia.',
+    'Kos duti setem ditanggung oleh Penyewa melainkan dipersetujui sebaliknya oleh kedua-dua pihak.']});
+  fasal.push({h:'Am',items:[
+    'Perjanjian ini tertakluk kepada undang-undang Malaysia.',
+    'Kedua-dua pihak bersetuju menandatangani perjanjian ini secara elektronik melalui aplikasi SewaBilik.']});
+  return {
+    ref:refNo(t),tarikh:tarikhMs(t.dibuat),
+    tajukSub:p?`${p.jenis} · ${u.nama}`:'',
+    pihak:[{peranan:'PIHAK PERTAMA (TUAN RUMAH)',u:pem},{peranan:'PIHAK KEDUA (PENYEWA)',u:pen}],
+    premis:[['Nama premis',p?p.nama:'-'],['Alamat',p?`${p.alamat}, ${p.bandar}`:'-'],['Jenis',p?p.jenis:'-'],['Unit / bilik',u?u.nama:'-'],['Keluasan',u&&u.keluasan?u.keluasan+' kaki persegi':'Tidak dinyatakan'],['Perabot',(u&&PERABOT[u.perabot])||'Tidak dinyatakan']],
+    terma:[['Tarikh mula',tarikhMs(t.mula)],['Tarikh tamat',tarikhMs(tamatOf(t))],['Tempoh sewaan',tempohLabel(t)],['Kadar sewa',`${RM(t.harga)} setiap ${per}`],['Deposit sekuriti',RM(t.depSekuriti)],['Deposit utiliti',RM(t.depUtiliti)]],
+    fasal,
+    sig:[{label:'Tuan Rumah',nama:pem.nama||'-',img:t.pemilikSig,sah:t.pemilikSah,tarikh:t.pemilikTarikh},{label:'Penyewa',nama:pen.nama||'-',img:t.penyewaSig,sah:t.penyewaSah,tarikh:t.penyewaTarikh}],
+    setem:db.settings.eduti?t.setem:null
+  };
+}
+function agreeHTML(t){
+  const A=agreementData(t);
+  const party=x=>`<div><div class="lbl">${x.peranan}</div><b>${esc(x.u.nama||'-')}</b><br>No. K/P: ______________________<br>Telefon: ${esc(x.u.telefon||'-')}<br>Emel: ${esc(x.u.emel||'-')}</div>`;
+  const tbl=rows=>`<table class="doc-tbl">${rows.map(([l,v])=>`<tr><td>${esc(l)}</td><td><b>${esc(v)}</b></td></tr>`).join('')}</table>`;
+  return `<div class="paper" id="paper">
+    <div class="doc-head"><div class="doc-brand"><span class="logo">S</span>SewaBilik</div><div class="doc-ref">No. Rujukan: <b>${A.ref}</b><br>Tarikh: ${A.tarikh}</div></div>
+    <div class="doc-title">PERJANJIAN SEWA</div>
+    <div class="doc-sub">${esc(A.tajukSub)}</div>
+    <p>Perjanjian ini dibuat antara pihak-pihak berikut berkenaan sewaan Premis yang dinyatakan di bawah.</p>
+    <h2>Pihak-pihak</h2><div class="doc-parties">${A.pihak.map(party).join('')}</div>
+    <h2>Butiran Premis</h2>${tbl(A.premis)}
+    <h2>Terma Utama</h2>${tbl(A.terma)}
+    <h2>Syarat-syarat</h2>
+    <ol class="doc-fasal">${A.fasal.map(f=>`<li><b>${f.h}</b><ol type="a">${f.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ol></li>`).join('')}</ol>
+    <h2>Tandatangan</h2>
+    <p>Dengan ini kedua-dua pihak bersetuju dengan semua terma dan syarat di atas.</p>
+    <div class="doc-sigs">${A.sig.map(g=>`<div><div class="lbl">${g.label.toUpperCase()}</div><div class="sigbox">${g.img?`<img src="${g.img}" alt="Tandatangan ${g.label}">`:`<span class="none">${g.sah?'Ditandatangani secara elektronik':'Belum ditandatangani'}</span>`}</div><div style="margin-top:6px"><b>${esc(g.nama)}</b><br><span style="font-size:12px;color:#555">Tarikh: ${g.sah?tarikhMs(g.tarikh):'____________'}</span></div></div>`).join('')}</div>
+    ${A.setem?`<div class="doc-stamp"><div class="lbl">PENGESAHAN DUTI SETEM</div>Status: <b>${SETEM[A.setem.status][1]}</b>${A.setem.status==='selesai'?`<br>No. sijil setem: <b>${esc(A.setem.noSijil)}</b><br>Tarikh disetemkan: ${tarikhMs(A.setem.tarikh)}`:''}</div>`:''}
+    <div class="doc-foot">Dokumen ini dijana oleh aplikasi SewaBilik · No. Rujukan ${A.ref}. Templat ini adalah draf dan belum disemak oleh peguam.</div>
+  </div>`;
+}
+function renderDoc(){
+  const el=document.getElementById('doc');
+  const t=DOC&&db.tenancies.find(x=>x.id===DOC.tid);
+  if(!t||!canSeeDoc(t)){DOC=null;el.innerHTML='';return}
+  el.innerHTML=`<div class="docview">
+    <div class="doc-bar"><button class="btn line sm" data-a="docClose">← Tutup</button><span class="t">Perjanjian Sewa ${refNo(t)}</span>
+      <button class="btn acc sm" data-a="docPdf" data-id="${t.id}">Muat turun PDF</button><button class="btn line sm" data-a="docPrint">Cetak</button></div>
+    <div class="doc-scroll">${agreeHTML(t)}</div></div>`;
+}
+let JSPDF_P=null;
+function loadJsPDF(){
+  if(window.jspdf)return Promise.resolve(window.jspdf.jsPDF);
+  if(!JSPDF_P)JSPDF_P=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=()=>res(window.jspdf.jsPDF);sc.onerror=()=>{JSPDF_P=null;rej(new Error('jspdf'))};document.head.appendChild(sc)});
+  return JSPDF_P;
+}
+async function makePdf(t){
+  const JsPDF=await loadJsPDF();const A=agreementData(t);
+  const doc=new JsPDF({unit:'mm',format:'a4'});
+  const W=210,H=297,M=18,CW=W-2*M;let y=M;
+  const NAVY=[15,35,71],TX=[23,32,51],MUT=[102,112,133];
+  const need=h=>{if(y+h>H-M-6){doc.addPage();y=M}};
+  const clean=v=>String(v).replace(/·/g,'-');
+  const text=(s,o={})=>{
+    const size=o.size||10;doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(size);doc.setTextColor(...(o.c||TX));
+    const x=o.x!=null?o.x:M,w=o.w||CW,lh=size*0.43;
+    const lines=doc.splitTextToSize(clean(s),w);need(lines.length*lh);
+    lines.forEach(l=>{doc.text(l,o.center?W/2:x,y+lh*0.8,o.center?{align:'center'}:undefined);y+=lh});
+    y+=o.after!=null?o.after:1.2;
+  };
+  const h2=s=>{y+=4;need(12);text(s.toUpperCase(),{b:true,size:10,c:NAVY,after:1});doc.setDrawColor(217,222,232);doc.setLineWidth(0.3);doc.line(M,y,W-M,y);y+=3};
+  const table=rows=>rows.forEach(([l,v])=>{
+    const lw=58;doc.setFontSize(9.5);const vl=doc.splitTextToSize(clean(v),CW-lw-4);const rh=Math.max(1,vl.length)*4.2+3;need(rh);
+    doc.setDrawColor(228,232,240);doc.setFillColor(249,250,251);doc.rect(M,y,lw,rh,'FD');doc.rect(M+lw,y,CW-lw,rh,'S');
+    doc.setFont('helvetica','normal');doc.setTextColor(...MUT);doc.text(clean(l),M+2.5,y+4.7);
+    doc.setFont('helvetica','bold');doc.setTextColor(...TX);vl.forEach((tl,i)=>doc.text(tl,M+lw+2.5,y+4.7+i*4.2));y+=rh;
+  });
+  // kepala
+  doc.setFillColor(245,158,11);doc.roundedRect(M,y,8,8,1.5,1.5,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...NAVY);doc.text('S',M+4,y+5.6,{align:'center'});
+  doc.setFontSize(13);doc.text('SewaBilik',M+11,y+5.8);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...TX);
+  doc.text('No. Rujukan: '+A.ref,W-M,y+3,{align:'right'});doc.text('Tarikh: '+A.tarikh,W-M,y+7.5,{align:'right'});
+  y+=11;doc.setDrawColor(...NAVY);doc.setLineWidth(1);doc.line(M,y,W-M,y);y+=9;
+  text('PERJANJIAN SEWA',{b:true,size:17,center:true,after:1});
+  text(A.tajukSub,{size:10,c:MUT,center:true,after:5});
+  text('Perjanjian ini dibuat antara pihak-pihak berikut berkenaan sewaan Premis yang dinyatakan di bawah.');
+  // pihak
+  h2('Pihak-pihak');
+  const cw=(CW-6)/2,y0=y;let yMax=y0;
+  A.pihak.forEach((x,i)=>{
+    const px=M+i*(cw+6);let yy=y0+5;
+    const rows=[['b',x.u.nama||'-'],['n','No. K/P: ______________________'],['n','Telefon: '+(x.u.telefon||'-')],['n','Emel: '+(x.u.emel||'-')]];
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...MUT);doc.text(x.peranan,px+3,yy);yy+=5;
+    rows.forEach(([k,v])=>{doc.setFont('helvetica',k==='b'?'bold':'normal');doc.setFontSize(9.5);doc.setTextColor(...TX);doc.splitTextToSize(clean(v),cw-6).forEach(l=>{doc.text(l,px+3,yy);yy+=4.4})});
+    yMax=Math.max(yMax,yy);
+  });
+  doc.setDrawColor(217,222,232);doc.setLineWidth(0.3);
+  A.pihak.forEach((x,i)=>doc.roundedRect(M+i*(cw+6),y0,cw,yMax-y0+1,1.5,1.5,'S'));
+  y=yMax+3;
+  h2('Butiran Premis');table(A.premis);
+  h2('Terma Utama');table(A.terma);
+  h2('Syarat-syarat');
+  A.fasal.forEach((f,i)=>{need(10);text((i+1)+'.  '+f.h,{b:true,after:0.8});f.items.forEach((it,j)=>{const lab='('+'abcdefgh'[j]+')';const yy=y;need(5);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(lab,M+5,y+3.4);text(it,{x:M+12,w:CW-12,after:0.8})});y+=1.5});
+  // tandatangan
+  h2('Tandatangan');
+  text('Dengan ini kedua-dua pihak bersetuju dengan semua terma dan syarat di atas.',{after:3});
+  need(48);const ys=y;
+  A.sig.forEach((g,i)=>{
+    const px=M+i*(cw+6);
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...MUT);doc.text(g.label.toUpperCase(),px,ys+3);
+    if(g.img){try{const ip=doc.getImageProperties(g.img);const h=22,w=Math.min(cw,h*ip.width/ip.height);doc.addImage(g.img,'PNG',px,ys+5,w,h)}catch(e){}}
+    else{doc.setFont('helvetica','italic');doc.setFontSize(9);doc.setTextColor(150,150,150);doc.text(g.sah?'Ditandatangani secara elektronik':'Belum ditandatangani',px,ys+24)}
+    doc.setDrawColor(17,17,17);doc.setLineWidth(0.3);doc.line(px,ys+28,px+cw,ys+28);
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...TX);doc.text(clean(g.nama),px,ys+33);
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...MUT);doc.text('Tarikh: '+(g.sah?tarikhMs(g.tarikh):'____________'),px,ys+38);
+  });
+  y=ys+44;
+  if(A.setem){
+    const lines=['Status: '+SETEM[A.setem.status][1]];
+    if(A.setem.status==='selesai')lines.push('No. sijil setem: '+A.setem.noSijil,'Tarikh disetemkan: '+tarikhMs(A.setem.tarikh));
+    const bh=9+lines.length*5;need(bh+4);
+    doc.setDrawColor(...NAVY);doc.setLineWidth(0.5);doc.setLineDashPattern([1.5,1.2],0);doc.roundedRect(M,y,CW,bh,2,2,'S');doc.setLineDashPattern([],0);
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...MUT);doc.text('PENGESAHAN DUTI SETEM',M+4,y+5.5);
+    doc.setFontSize(10);doc.setTextColor(...TX);lines.forEach((l,i)=>{doc.setFont('helvetica',i===0?'bold':'normal');doc.text(clean(l),M+4,y+11+i*5)});
+    y+=bh+4;
+  }
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);
+    doc.text('SewaBilik - Perjanjian Sewa '+A.ref+' - Draf templat, belum disemak oleh peguam.',M,H-9);doc.text('Halaman '+i+' / '+n,W-M,H-9,{align:'right'})}
+  return doc;
+}
+function initSigPad(){
+  const c=document.getElementById('sigc');if(!c)return;
+  const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);
+  const ctx=c.getContext('2d');ctx.scale(dpr,dpr);ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0f2347';
+  SIG={c,ctx,dirty:false,down:false};
+  const pos=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  c.addEventListener('pointerdown',e=>{e.preventDefault();SIG.down=true;try{c.setPointerCapture(e.pointerId)}catch(_){}const[x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+0.1,y+0.1);ctx.stroke();SIG.dirty=true;const h=document.querySelector('.sig-hint');if(h)h.style.display='none'});
+  c.addEventListener('pointermove',e=>{if(!SIG.down)return;e.preventDefault();const[x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke()});
+  const up=()=>{SIG.down=false};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+}
+function sigDataURL(){
+  const c=SIG.c,w=600,h=Math.round(w*c.height/c.width);
+  const o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(c,0,0,w,h);
+  return o.toDataURL('image/png');
+}
+
 function afterRender(){
   const a=document.getElementById('map');if(a)initSearchMap(a);
   const b=document.getElementById('pickmap');if(b)initPickMap(b);
@@ -366,6 +618,7 @@ function ensureDemo(){
     db.apps.forEach(a=>{if(a.penyewaId===adm.id)a.penyewaId=pen.id});
     adm.peranan=[];adm.admin=true;adm.nama='Demo Admin';adm.sah=true;
   }
+  db.tenancies.forEach(ensureTerms);
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(SKEY,S.userId||'')}catch(e){}}
 
@@ -466,9 +719,9 @@ function shell(u){
   if(u.peranan.includes('pemilik'))modes.push('pemilik');
   if(u.admin)modes.push('admin');
   if(!modes.includes(S.mode)){S.mode=modes[0];S.view=VIEWS[S.mode][0][0];S.detail=null}
-  if(!VIEWS[S.mode].some(v=>v[0]===S.view))S.view=VIEWS[S.mode][0][0];
+  if(!viewsFor(S.mode).some(v=>v[0]===S.view))S.view=viewsFor(S.mode)[0][0];
   const navModes=modes.length>1?`<div class="sec">Mod</div>${modes.map(m=>navBtn('mode',m,MODE_LABEL[m],m===S.mode)).join('')}`:'';
-  const navViews=`<div class="sec">${MODE_LABEL[S.mode]}</div>${VIEWS[S.mode].map(([k,l])=>navBtn('view',k,l,k===S.view)).join('')}`;
+  const navViews=`<div class="sec">${MODE_LABEL[S.mode]}</div>${viewsFor(S.mode).map(([k,l])=>navBtn('view',k,l,k===S.view)).join('')}`;
   const tarikh=new Date().toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   return `<div class="app">
     <aside class="side">
@@ -489,7 +742,7 @@ function shell(u){
 function vMain(){
   const map={'penyewa.cari':vCari,'penyewa.mohon':vMohon,'penyewa.sewa':vSewa,
     'pemilik.prop':vProp,'pemilik.masuk':vMasuk,'pemilik.aktif':vAktif,
-    'admin.dash':vDash,'admin.pengguna':vPengguna,'admin.tetapan':vTetapan};
+    'admin.dash':vDash,'admin.setem':vSetem,'admin.pengguna':vPengguna,'admin.tetapan':vTetapan};
   return (map[S.mode+'.'+S.view]||vCari)();
 }
 
@@ -654,42 +907,76 @@ function vDetail(){
 }
 
 function cardTenancy(t,role){
+  ensureTerms(t);
   const f=findUnit(t.unitId);
   const pays=db.payments.filter(p=>p.tenancyId===t.id);
   const dibayar=pays.filter(p=>p.status==='dibayar').length;
-  const perluTandatangan=role==='pemilik'?!t.pemilikSah:!t.penyewaSah;
   const aktif=t.status==='aktif';
   const sah=t.pemilikSah&&t.penyewaSah;
+  const eduti=db.settings.eduti;
+  const perluTT=aktif&&(role==='pemilik'?!t.pemilikSah:!t.penyewaSah);
+  const bolehEdit=aktif&&role==='pemilik'&&!t.pemilikSah&&!t.penyewaSah;
+  const steps=[['Butiran perjanjian',true],['Tandatangan tuan rumah',!!t.pemilikSah],['Tandatangan penyewa',!!t.penyewaSah]];
+  if(eduti)steps.push(['Duti setem',t.setem.status==='selesai']);
+  const nowIdx=steps.findIndex(x=>!x[1]);
+  const sb=SETEM[t.setem.status];
   return `<div class="card tcard">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div>
-        <h3>${esc(f?f.u.nama:'-')}</h3>
-        <div class="muted" style="margin-top:2px">${esc(f?f.p.nama:'')} · ${role==='pemilik'?'Penyewa: '+esc(nameOf(t.penyewaId)):'Pemilik: '+esc(nameOf(t.pemilikId))}</div>
+        <h3>${esc(f?f.u.nama:'-')} <span class="small">· ${refNo(t)}</span></h3>
+        <div class="muted" style="margin-top:2px">${esc(f?f.p.nama:'')} · ${role==='pemilik'?'Penyewa: '+esc(nameOf(t.penyewaId)):'Tuan rumah: '+esc(nameOf(t.pemilikId))}</div>
       </div>
       <div class="chips">
         <span class="badge ${aktif?'ok':''}">${aktif?'Aktif':'Tamat'}</span>
-        <span class="badge ${sah?'ok':'warn'}">Perjanjian ${sah?'ditandatangani':'belum lengkap'}</span>
+        <span class="badge ${sah?'ok':'warn'}">${sah?'Perjanjian lengkap':'Menunggu tandatangan'}</span>
+        ${eduti&&sah?`<span class="badge ${sb[0]}">${sb[1]}</span>`:''}
       </div>
     </div>
-    <dl class="specs" style="margin:18px 0">
+    <ol class="steps">${steps.map((x,i)=>`<li class="${x[1]?'done':(i===nowIdx?'now':'')}">${x[1]?'✓ ':''}${x[0]}</li>`).join('')}</ol>
+    <dl class="specs">
       <div><dt>Kadar sewa</dt><dd>${RM(t.harga)} / ${esc(TEMPOH[t.tempoh]||t.tempoh)}</dd></div>
-      <div><dt>Tarikh mula</dt><dd>${t.mula}</dd></div>
+      <div><dt>Tempoh</dt><dd>${tempohLabel(t)}<div class="small">${tarikhMs(t.mula)} hingga ${tarikhMs(tamatOf(t))}</div></dd></div>
+      <div><dt>Deposit</dt><dd>${RM(t.depSekuriti+t.depUtiliti)}<div class="small">Sekuriti ${RM(t.depSekuriti)} · Utiliti ${RM(t.depUtiliti)}</div></dd></div>
       <div><dt>Bayaran</dt><dd>${dibayar} / ${pays.length} dijelaskan</dd></div>
     </dl>
-    <div class="row">
-      ${perluTandatangan&&aktif?`<button class="btn acc sm" data-a="sign" data-id="${t.id}" data-x="${role}">Tandatangan sebagai ${role==='pemilik'?'pemilik':'penyewa'}</button>`:''}
+    <div class="row" style="margin-top:16px">
+      <button class="btn line sm" data-a="openDoc" data-id="${t.id}">Lihat perjanjian (PDF)</button>
+      ${perluTT?`<button class="btn acc sm" data-a="modalSign" data-id="${t.id}" data-x="${role}">Tandatangan</button>`:''}
+      ${bolehEdit?`<button class="btn line sm" data-a="modalTerms" data-id="${t.id}">Edit butiran</button>`:''}
       ${role==='pemilik'&&aktif?`<button class="btn danger sm" data-a="endT" data-id="${t.id}">Tamatkan sewa</button>`:''}
     </div>
-    <details><summary>Lihat perjanjian</summary><pre>${esc(agreeText(t))}</pre></details>
-    ${pays.length?`<div class="tbl" style="margin-top:16px;border:1px solid var(--line);border-radius:10px"><table>
-      <thead><tr><th>Tarikh tertunggak</th><th>Jumlah</th><th>Status</th><th></th></tr></thead>
+    ${eduti&&t.setem.status==='selesai'?`<p class="small" style="margin-top:10px">No. sijil setem: <b>${esc(t.setem.noSijil)}</b></p>`:''}
+    ${pays.length?`<details class="pays"><summary>Jadual bayaran (${dibayar}/${pays.length} dijelaskan)</summary>
+      <div class="tbl" style="margin-top:12px;border:1px solid var(--line);border-radius:10px"><table>
+      <thead><tr><th>Tarikh akhir</th><th>Jumlah</th><th>Status</th><th></th></tr></thead>
       <tbody>${pays.map(p=>`<tr>
-        <td>${p.due}</td><td>${RM(p.jumlah)}</td>
+        <td>${tarikhMs(p.due)}</td><td>${RM(p.jumlah)}</td>
         <td>${p.status==='dibayar'?'<span class="badge ok">Dibayar</span>':'<span class="badge warn">Belum</span>'}</td>
         <td style="text-align:right">${p.status!=='dibayar'&&role==='penyewa'?`<button class="btn sm line" data-a="paid" data-id="${p.id}">Tandakan dibayar</button>`:''}</td>
       </tr>`).join('')}</tbody>
-    </table></div>`:''}
+    </table></div></details>`:''}
   </div>`;
+}
+
+function vSetem(){
+  const list=db.tenancies.filter(t=>t.pemilikSah&&t.penyewaSah).map(ensureTerms);
+  return pageHead('e-Duti Setem','Perjanjian yang lengkap ditandatangani dan perlu disetemkan.')+
+  `<div class="banner"><b>Langkah:</b> 1) Muat turun PDF perjanjian. 2) Muat naik ke sistem e-Duti Setem LHDN (STAMPS) dan jelaskan bayaran duti. 3) Rekod nombor sijil setem di sini supaya tuan rumah dan penyewa dapat melihatnya.</div>`+
+  (list.length?`<div class="card tbl" style="padding:0"><table>
+    <thead><tr><th>Rujukan</th><th>Premis</th><th>Pihak</th><th>Sewa</th><th>Status</th><th></th></tr></thead>
+    <tbody>${list.map(t=>{const f=findUnit(t.unitId);const sb=SETEM[t.setem.status];return `<tr>
+      <td><b>${refNo(t)}</b><div class="small">${tarikhMs(t.dibuat)}</div></td>
+      <td>${esc(f?f.u.nama:'-')}<div class="small">${esc(f?f.p.nama:'')}</div></td>
+      <td>${esc(nameOf(t.pemilikId))}<div class="small">Penyewa: ${esc(nameOf(t.penyewaId))}</div></td>
+      <td>${RM(t.harga)} / ${esc(TEMPOH[t.tempoh]||t.tempoh)}<div class="small">${tempohLabel(t)}</div></td>
+      <td><span class="badge ${sb[0]}">${sb[1]}</span>${t.setem.status==='selesai'?`<div class="small">No. ${esc(t.setem.noSijil)}</div>`:''}</td>
+      <td><div class="row" style="justify-content:flex-end">
+        <button class="btn line sm" data-a="docPdf" data-id="${t.id}">PDF</button>
+        ${t.setem.status==='belum'?`<button class="btn line sm" data-a="setemSent" data-id="${t.id}">Tandakan dihantar</button>`:''}
+        ${t.setem.status!=='selesai'?`<button class="btn sm" data-a="modalSijil" data-id="${t.id}">Rekod sijil</button>`:''}
+      </div></td>
+    </tr>`}).join('')}</tbody></table></div>`
+  :emptyState('Tiada perjanjian untuk disetemkan','Perjanjian akan muncul di sini selepas tuan rumah dan penyewa menandatangani.'));
 }
 
 function vSewa(){
@@ -838,14 +1125,57 @@ const ACT={
     db.apps.forEach(x=>{if(x.unitId===a.unitId&&x.id!==a.id&&x.status==='menunggu')x.status='ditolak'});
     db.tenancies.push({id:uid(),unitId:a.unitId,penyewaId:a.penyewaId,pemilikId:f.p.ownerId,harga:f.u.harga,tempoh:f.u.tempoh,mula:a.mula,status:'aktif',pemilikSah:false,penyewaSah:false});
     const t=db.tenancies[db.tenancies.length-1];
-    const n=f.u.tempoh==='bulanan'?12:1;
-    for(let i=0;i<n;i++)db.payments.push({id:uid(),tenancyId:t.id,due:addM(a.mula,i),jumlah:f.u.harga,status:'belum'});
-    save();toast('Permohonan diterima. Perjanjian sedia untuk ditandatangani.','ok');render();
+    t.dibuat=today();ensureTerms(t);genPayments(t);
+    save();toast('Permohonan diterima. Semak butiran perjanjian di Penyewa aktif, kemudian tandatangan.','ok');render();
   },
   reject(id){
     const a=db.apps.find(x=>x.id===id);
     if(a){a.status='ditolak';save();toast('Permohonan ditolak.')}
     render();
+  },
+  openDoc(id){DOC={tid:id};renderDoc()},
+  docClose(){DOC=null;renderDoc()},
+  docPrint(){try{window.print()}catch(e){toast('Cetakan tidak disokong pada peranti ini. Guna Muat turun PDF.','bad')}},
+  async docPdf(id){
+    const t=db.tenancies.find(x=>x.id===id);if(!t||!canSeeDoc(t))return;
+    toast('Menjana PDF...');
+    try{const d=await makePdf(t);d.save('Perjanjian-Sewa-'+refNo(t)+'.pdf');toast('PDF dimuat turun.','ok')}
+    catch(e){toast('PDF tidak dapat dijana. Semak sambungan internet, atau guna Cetak dan pilih Simpan sebagai PDF.','bad')}
+  },
+  modalTerms(id){
+    const t=db.tenancies.find(x=>x.id===id);if(!t)return;ensureTerms(t);
+    const unit=t.tempoh==='harian'?'hari':'bulan';
+    openModal('Butiran perjanjian',`<form data-f="terms" data-id="${t.id}">
+      <div class="form-grid">
+        <label class="f">Tarikh mula<input type="date" name="mula" value="${t.mula}" required></label>
+        <label class="f">Tempoh sewaan (${unit})<input type="number" name="tempohN" min="1" value="${t.tempohN}" required></label>
+        <label class="f">Deposit sekuriti (RM)<input type="number" name="depSekuriti" min="0" value="${t.depSekuriti}"></label>
+        <label class="f">Deposit utiliti (RM)<input type="number" name="depUtiliti" min="0" value="${t.depUtiliti}"></label>
+      </div>
+      <p class="hint">Butiran tidak boleh diubah selepas mana-mana pihak menandatangani.</p>
+      <div class="actions"><button type="button" class="btn line" data-a="closeModal">Batal</button><button class="btn">Simpan</button></div>
+    </form>`);
+  },
+  modalSign(id,el){
+    const t=db.tenancies.find(x=>x.id===id);if(!t)return;
+    const role=el.dataset.x;
+    openModal('Tandatangan perjanjian',`<form data-f="sign" data-id="${t.id}" data-role="${role}" class="form-stack">
+      <p class="muted" style="margin:0">Perjanjian ${refNo(t)}. Tandatangan dalam kotak di bawah menggunakan jari atau tetikus.</p>
+      <div class="sigpad"><canvas id="sigc"></canvas><span class="sig-hint">Tandatangan di sini</span></div>
+      <div class="row" style="justify-content:space-between"><button type="button" class="btn line sm" data-a="sigClear">Padam</button><span class="small">Sebagai ${esc(me().nama)} (${role==='pemilik'?'tuan rumah':'penyewa'})</span></div>
+      <label class="chk"><input type="checkbox" name="setuju" required> Saya telah membaca perjanjian dan bersetuju dengan semua terma dan syarat.</label>
+      <div class="actions" style="margin-top:4px"><button type="button" class="btn line" data-a="openDoc" data-id="${t.id}">Baca perjanjian</button><button type="button" class="btn line" data-a="closeModal">Batal</button><button class="btn acc">Tandatangan</button></div>
+    </form>`);
+    initSigPad();
+  },
+  sigClear(){if(!SIG)return;const c=SIG.c;SIG.ctx.save();SIG.ctx.setTransform(1,0,0,1,0,0);SIG.ctx.clearRect(0,0,c.width,c.height);SIG.ctx.restore();SIG.dirty=false;const h=document.querySelector('.sig-hint');if(h)h.style.display=''},
+  setemSent(id){const t=db.tenancies.find(x=>x.id===id);if(!t||!me().admin)return;ensureTerms(t).setem.status='dihantar';save();toast('Ditandakan sebagai dihantar ke LHDN.','ok');render()},
+  modalSijil(id){
+    openModal('Rekod sijil setem',`<form data-f="sijil" data-id="${id}" class="form-stack">
+      <label class="f">No. sijil setem<input name="noSijil" required></label>
+      <label class="f">Tarikh disetemkan<input type="date" name="tarikh" value="${today()}" required></label>
+      <div class="actions"><button type="button" class="btn line" data-a="closeModal">Batal</button><button class="btn">Simpan</button></div>
+    </form>`);
   },
   sign(id,el){
     const role=el.dataset.x;
@@ -945,6 +1275,29 @@ const FORM={
     if(u.id===p.ownerId||p.managers.some(m=>m.userId===u.id)){toast('Pengguna ini sudah pemilik atau pengurus.','bad');return}
     p.managers.push({userId:u.id});save();closeModal();toast('Pengurus dilantik.','ok');render();
   },
+  terms(f){
+    const t=db.tenancies.find(x=>x.id===f.dataset.id);if(!t)return;
+    const fu=findUnit(t.unitId);if(!fu||!canManage(fu.p))return;
+    if(t.pemilikSah||t.penyewaSah){toast('Butiran tidak boleh diubah selepas ditandatangani.','bad');closeModal();return}
+    t.mula=f.elements['mula'].value||t.mula;t.tempohN=Math.max(1,Number(f.elements['tempohN'].value)||1);
+    t.depSekuriti=Number(f.elements['depSekuriti'].value||0);t.depUtiliti=Number(f.elements['depUtiliti'].value||0);
+    genPayments(t);save();closeModal();toast('Butiran perjanjian disimpan.','ok');render();
+  },
+  sign(f){
+    const t=db.tenancies.find(x=>x.id===f.dataset.id);if(!t)return;
+    const role=f.dataset.role,fu=findUnit(t.unitId);
+    if(!SIG||!SIG.dirty){toast('Sila tandatangan dalam kotak dahulu.','bad');return}
+    if(role==='pemilik'){if(!(fu&&canManage(fu.p)))return;t.pemilikSah=true;t.pemilikSig=sigDataURL();t.pemilikTarikh=today()}
+    else{if(t.penyewaId!==S.userId)return;t.penyewaSah=true;t.penyewaSig=sigDataURL();t.penyewaTarikh=today()}
+    SIG=null;save();closeModal();
+    toast(t.pemilikSah&&t.penyewaSah?(db.settings.eduti?'Perjanjian lengkap dan sedia untuk e-Duti Setem.':'Perjanjian lengkap ditandatangani.'):'Tandatangan disimpan. Menunggu pihak satu lagi.','ok');
+    render();
+  },
+  sijil(f){
+    const t=db.tenancies.find(x=>x.id===f.dataset.id);if(!t||!me().admin)return;
+    ensureTerms(t).setem={status:'selesai',noSijil:f.elements['noSijil'].value.trim(),tarikh:f.elements['tarikh'].value};
+    save();closeModal();toast('Sijil setem direkodkan.','ok');render();
+  },
   async photo(f){
     const p=db.properties.find(x=>x.id===f.dataset.pid);if(!p||!canManage(p))return;
     if(!IDB.db){toast('Pelayar ini tidak menyokong simpanan gambar.','bad');return}
@@ -991,6 +1344,7 @@ function render(){
   if(!S.userId||!u){S.userId=null;app.innerHTML=vAuth();return}
   app.innerHTML=shell(u);
   afterRender();
+  if(DOC)renderDoc();
 }
 document.addEventListener('click',e=>{
   if(e.target.classList&&e.target.classList.contains('modal-bg')){closeModal();return}
@@ -1001,7 +1355,7 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('keydown',e=>{
   if(LB){if(e.key==='Escape')ACT.lbClose();else if(e.key==='ArrowRight')ACT.lbNav(1);else if(e.key==='ArrowLeft')ACT.lbNav(-1)}
-  else if(e.key==='Escape')closeModal();
+  else if(e.key==='Escape'){if(document.getElementById('modal').innerHTML)closeModal();else if(DOC)ACT.docClose()}
 });
 document.addEventListener('touchstart',e=>{if(LB)LB.tx=e.touches[0].clientX},{passive:true});
 document.addEventListener('touchend',e=>{
